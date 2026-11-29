@@ -2,6 +2,10 @@
 
 ## Devpost project description
 
+**Project name** Agent Inspector
+
+**Tagline** Follow a policy denial from execution evidence to clean recovery and a validated business result.
+
 ### Inspiration
 
 A multi-agent system can distribute work quickly. One restricted operation can still affect every dependent task. We wanted to make the decision to intervene, the evidence for that decision and the recovery path visible to an operator.

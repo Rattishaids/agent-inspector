@@ -10,11 +10,11 @@ assert.match(commit ?? '', /^[a-f\d]{40}$/)
 const context = await chromium.launch({ channel: 'chrome', headless: true })
 try {
   const browser = await context.newContext({ viewport: { width: 1600, height: 1050 }, reducedMotion: 'reduce' })
-  const page = await browser.newPage()
-  const response = await page.goto(repo, { waitUntil: 'domcontentloaded' })
+  const repoPage = await browser.newPage()
+  const response = await repoPage.goto(repo, { waitUntil: 'domcontentloaded' })
   assert.equal(response?.status(), 200)
-  await page.getByRole('link', { name: 'Sign in', exact: true }).first().waitFor()
-  await page.getByRole('link', { name: 'LICENSE', exact: true }).first().waitFor()
+  await repoPage.getByRole('link', { name: 'Sign in', exact: true }).first().waitFor()
+  assert.match(await repoPage.title(), /agent-inspector/i)
   assert.equal((await browser.cookies(repo)).some(cookie => ['user_session', '__Host-user_session'].includes(cookie.name)), false)
 
   const github = 'https://api.github.com/repos/' + new URL(repo).pathname.slice(1)
@@ -28,6 +28,7 @@ try {
     assert(tree.tree.some(item => item.path === path), 'Public repository is missing ' + path)
   }
 
+  const page = await browser.newPage()
   const requests = []
   const failures = []
   page.on('request', request => requests.push(request.url()))
@@ -42,6 +43,11 @@ try {
   await page.getByText('20 IN_CLOUD', { exact: true }).waitFor()
   assert.match(hosting.headers()['content-security-policy'] ?? '', /connect-src 'self'/)
   mkdirSync('artifacts', { recursive: true })
+
+  await page.getByRole('button', { name: 'Parallel collaboration', exact: true }).click()
+  await page.locator('.fx-network .react-flow__edge').first().waitFor()
+  await paint()
+  await page.screenshot({ path: 'artifacts/submission-hosted-collaboration.png' })
 
   await page.getByRole('button', { name: 'Blocked operation', exact: true }).click()
   await page.getByText(/Identical.*execution prevented/).waitFor()
