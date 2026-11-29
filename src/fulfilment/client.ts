@@ -1,6 +1,7 @@
-import { choiceSchema } from './contracts'
-import type { Lease, Options, View } from './contracts'
-import { requestInference } from '../lib/firebase'
+import { z } from 'zod'
+import { assessmentSchema, choiceSchema } from './contracts'
+import type { AssessmentLease, AssessmentMode, Lease, Options, View } from './contracts'
+import { initializeLocalModel, requestInference } from '../lib/firebase'
 
 async function api<T>(path: string, data?: unknown): Promise<T> {
   const response = await fetch('/api/fulfilment/' + path, {
@@ -31,6 +32,36 @@ export const operatorAction = (run: View, action: 'review' | 'stop', approve?: b
 export const isolateInstance = (id: string, seq: number) => api(id + '/isolate', { seq })
 const outstanding = new Map<string, { id: string; instance: string; controller: AbortController }>()
 let claiming = false
+const assessmentJSON = z.toJSONSchema(assessmentSchema)
+let activeAssessment = false
+
+export function initializeInspector(mode: AssessmentMode, progress: (fraction: number) => void) {
+  return initializeLocalModel(progress, mode, false, false, assessmentJSON, 128)
+}
+
+async function pumpAssessment(run: View) {
+  if (activeAssessment || !run.assessments?.some(a => a.status === 'pending')) return
+  activeAssessment = true
+  try {
+    const { lease } = await api<{ lease: AssessmentLease | null }>(run.id + '/claim-assessment', {})
+    if (!lease) return
+    const started = performance.now()
+    let source, result
+    try {
+      const response = await requestInference({
+        mode: lease.mode, prompt: lease.prompt, jsonSchema: assessmentJSON, outputTokens: 128,
+        timeoutMs: 120000, agentId: run.id + '/inspector/' + lease.op,
+      })
+      source = response.source
+      if (!response.cancelled) result = assessmentSchema.parse(JSON.parse(response.text))
+    } catch { /* A failed assessment cannot change the deterministic review. */ }
+    await api(run.id + '/assessment-result', {
+      key: lease.key, source, result, latencyMs: Math.min(150000, Math.round(performance.now() - started)),
+    })
+  } finally {
+    activeAssessment = false
+  }
+}
 
 async function executeLease(run: View, lease: Lease, controller: AbortController) {
   const id = run.id
@@ -91,13 +122,15 @@ async function pumpCloud(run: View | null) {
 let following: string | undefined
 // Continue serving leased turns when the operator navigates to another workspace page.
 export function followCloud(run: View | null) {
-  if (!run || (run.status !== 'RUNNING' && run.status !== 'REVIEW') || run.options.mode !== 'firebase' || following === run.id) return
+  if (!run || (run.status !== 'RUNNING' && run.status !== 'REVIEW') || following === run.id) return
+  if (run.options.mode !== 'firebase' && (!run.options.assessment || run.options.assessment === 'off')) return
   following = run.id
   void (async () => {
     try {
       let current: View | null = run
       while (current?.id === run.id && (current.status === 'RUNNING' || current.status === 'REVIEW')) {
         await pumpCloud(current)
+        void pumpAssessment(current).catch(() => {})
         await new Promise((resolve) => setTimeout(resolve, 250))
         current = (await readPlane()).run
       }

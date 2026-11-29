@@ -157,6 +157,16 @@ export function localInspector(): Plugin {
       if (!mission || !path.startsWith('/' + mission.id + '/'))
         return respond(404, { error: 'Mission unavailable.' })
       const action = path.slice(mission.id.length + 2)
+      if (action === 'claim-assessment') {
+        const lease = mission.claimAssessment(Date.now() >= nextCloudClaimAt)
+        if (lease?.mode === 'PREFER_ON_DEVICE') nextCloudClaimAt = Date.now() + 5000
+        return respond(200, { lease: lease || null })
+      }
+      if (action === 'assessment-result') {
+        if (!mission.receiveAssessment(data)) return respond(409, { error: 'Assessment lease expired or was already used.' })
+        save()
+        return respond(200, { accepted: true })
+      }
       if (action === 'claim') {
         if (Date.now() < nextCloudClaimAt) return respond(200, { lease: null })
         const entry = [...pending.values()].find((p) => !p.claimed)
@@ -195,7 +205,7 @@ export function localInspector(): Plugin {
             .actors.some((a) => a.state === 'restricted' && a.instance === parsed.data.instance) ||
           !mission.review(parsed.data.approve, parsed.data.instance)
         )
-          return respond(409, { error: 'No matching restriction under review.' })
+          return respond(409, { error: 'Restoration is unavailable. Check the restriction and wait for its assessment to settle.' })
         const reviewed = mission,
           checkpoint = save
         void reviewed.run().then(checkpoint)

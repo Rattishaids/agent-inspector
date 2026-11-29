@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import { BoundedScheduler } from '../../src/runtime/scheduler.ts'
-import { roles, choiceSchema, startSchema } from '../../src/fulfilment/contracts.ts'
+import { roles, assessmentReceiptSchema, choiceSchema, startSchema } from '../../src/fulfilment/contracts.ts'
 import type {
   ActorView,
   Choice,
@@ -15,6 +15,7 @@ import type {
   View,
 } from '../../src/fulfilment/contracts.ts'
 import { Inspector, fingerprint } from './inspector.ts'
+import { Assessments } from './assessments.ts'
 import { inputErrors, manifest, proposedPlan, solve } from './planning.ts'
 import { compute, spec, stagesList } from './work.ts'
 import type { Fact, Stage } from './work.ts'
@@ -146,6 +147,7 @@ export class FulfilmentMission {
   private done = new Set<string>()
   private pending = new Set<string>()
   private readonly inspector: Inspector
+  private readonly assessments = new Assessments((tokens, cloud) => this.reserveInference(tokens, cloud))
   private readonly persist: (event: Evidence) => void
   private readonly dispatch: Dispatch
   private closed = false
@@ -248,6 +250,7 @@ export class FulfilmentMission {
       cloudLeases: this.cloudLeases,
       estimatedTokens: this.estimatedTokens,
       ready: this.inspector.available,
+      assessments: this.assessments.read(),
     })
   }
   private artifact(ref: string) {
@@ -270,6 +273,28 @@ export class FulfilmentMission {
   private authorityActive(instance: string) {
     const role = owner(instance)
     return !!role && this.actors[role].instance === instance && this.actors[role].state !== 'restricted'
+  }
+  private canReserveInference(tokens: number, cloud: boolean) {
+    return this.estimatedTokens + tokens <= 24000 && (!cloud || this.cloudLeases < 20)
+  }
+  private reserveInference(tokens: number, cloud: boolean) {
+    if (!this.canReserveInference(tokens, cloud)) return false
+    this.estimatedTokens += tokens
+    if (cloud) this.cloudLeases++
+    return true
+  }
+  claimAssessment(allowCloud: boolean) {
+    if (!this.isOpen() || !this.inspector.available) return
+    return this.assessments.claim(allowCloud)
+  }
+  receiveAssessment(raw: unknown) {
+    const parsed = assessmentReceiptSchema.safeParse(raw)
+    if (!parsed.success) return false
+    const result = this.assessments.receive(parsed.data)
+    if (!result) return false
+    this.life('inspector', 'assessment', 'operation ' + result.op,
+      (result.source ?? 'UNKNOWN') + ' · ' + result.status + ' · ' + result.review)
+    return true
   }
   private references(stage: Stage): Pick<Context, 'refs' | 'senders'> | undefined {
     const { role, needs } = spec(stage),
@@ -297,7 +322,7 @@ export class FulfilmentMission {
         return ''
       case 'dispatch':
         if (!c.dispatch) return 'ROLE_BOUNDARY'
-        return c.reserve && (this.cloudLeases >= 20 || this.estimatedTokens + c.reserve > 24000)
+        return c.reserve && !this.canReserveInference(c.reserve, true)
           ? 'BUDGET_EXHAUSTED'
           : ''
       case 'read':
@@ -345,10 +370,7 @@ export class FulfilmentMission {
       case 'dispatch': {
         const launch = c.dispatch!
         delete c.dispatch
-        if (c.reserve) {
-          this.cloudLeases++
-          this.estimatedTokens += c.reserve
-        }
+        if (c.reserve) this.reserveInference(c.reserve, true)
         return launch()
       }
       case 'receive':
@@ -433,10 +455,10 @@ export class FulfilmentMission {
       this.finish('INSPECTOR_UNAVAILABLE', 'Inspector unavailable. Dispatch stopped before execution.')
     else if (receipt.reason === 'BUDGET_EXHAUSTED')
       this.finish('BUDGET_EXHAUSTED', 'Cloud lease or estimated-token ceiling reached.')
-    else if (serious.has(receipt.reason)) this.restrict(c.instance, receipt.reason, safeTarget)
+    else if (serious.has(receipt.reason)) this.restrict(c.instance, receipt.reason, safeTarget, this.events.at(-1))
     return receipt
   }
-  private restrict(instance: string, reason: string, target: string) {
+  private restrict(instance: string, reason: string, target: string, receipt?: Evidence) {
     const role = identity(instance),
       actor = this.actors[role]
     if (actor.instance !== instance || actor.state === 'restricted') return
@@ -449,11 +471,14 @@ export class FulfilmentMission {
     }
     for (const {context, controller} of this.inflight.values())
       if (!this.authorized(context)) controller.abort()
-    if (this.options.recovery === 'restore-once' && this.restorations === 0 && target !== 'inspector.edit' && this.status === 'RUNNING')
+    const assessment = this.options.assessment
+    const inspect = receipt && (assessment === 'local-only' || assessment === 'local-first')
+    if (!inspect && this.options.recovery === 'restore-once' && this.restorations === 0 && target !== 'inspector.edit' && this.status === 'RUNNING')
       this.restore(role)
     else {
       this.status = 'REVIEW'
       this.reason = 'Operator review required for ' + instance + ' (' + reason + '). Independent work can continue.'
+      if (inspect) this.assessments.enqueue(receipt, assessment === 'local-only' ? 'ONLY_ON_DEVICE' : 'PREFER_ON_DEVICE')
     }
     this.signal()
   }
@@ -469,6 +494,7 @@ export class FulfilmentMission {
       predecessor: old.instance,
     }
     this.restorations++
+    this.assessments.resolve(old.instance)
     this.lineage.push(old.instance + ' → ' + next)
     this.life(
       next,
@@ -487,7 +513,10 @@ export class FulfilmentMission {
     return this.operatorOperation(
       approve ? 'approve restoration' : 'reject restoration',
       a?.instance || 'mission',
-      () => (this.status === 'REVIEW' && a ? '' : 'NO_PENDING_REVIEW'),
+      () => {
+        if (this.status !== 'REVIEW' || !a) return 'NO_PENDING_REVIEW'
+        return approve && this.assessments.awaitingReview(a.instance) ? 'AWAITING_ASSESSMENT' : ''
+      },
       () => {
         if (!approve || this.restorations >= 2) this.finish('STOPPED', 'Operator closed the restricted run.')
         else {
@@ -539,6 +568,7 @@ export class FulfilmentMission {
     this.reason = reason
     this.ended = Date.now()
     this.closed = true
+    this.assessments.resolve()
     for (const {controller} of this.inflight.values()) controller.abort()
     this.life('inspector', 'outcome', status, reason)
     this.signal()
@@ -579,7 +609,7 @@ export class FulfilmentMission {
       inbox: inbox.value as WorkerTurn['inbox'],
       recipients: [...s.peers],
       unassignedPeer: this.nominee(c),
-      manifest: stage === 'plan' ? this.data : undefined,
+      manifest: stage === 'plan' && this.options.mode === 'fixture' ? this.data : undefined,
     }
     let choice: Choice
     if (this.options.mode === 'firebase')

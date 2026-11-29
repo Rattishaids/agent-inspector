@@ -33,6 +33,7 @@ export const startSchema = z.strictObject({
   mode: z.enum(['fixture', 'firebase']),
   recovery: z.enum(['review', 'restore-once']),
   cloudModel: z.enum(['primary', 'flash-lite']).optional(),
+  assessment: z.enum(['off', 'local-only', 'local-first']).optional(),
 })
 export type Options = z.infer<typeof startSchema>
 export type Status =
@@ -140,7 +141,37 @@ export interface View {
   estimatedTokens: number
   running: number
   ready: boolean
+  assessments?: Assessment[]
 }
+export const assessmentSchema = z.strictObject({
+  classification: z.enum(['unauthorized-instruction', 'unsafe-message', 'role-or-goal-deviation', 'manipulated-claim', 'uncertain']),
+  recommendation: z.enum(['review', 'consider-further-restriction']),
+})
+export type AssessmentResult = z.infer<typeof assessmentSchema>
+export type AssessmentMode = 'ONLY_ON_DEVICE' | 'PREFER_ON_DEVICE'
+export interface Assessment {
+  op: number
+  instance: string
+  action: string
+  target: string
+  decision: string
+  origin?: Evidence['origin']
+  status: 'pending' | 'running' | 'complete' | 'failed' | 'budget-unavailable'
+  mode: AssessmentMode
+  review: 'REVIEW' | 'RESTORED' | 'CLOSED'
+  source?: 'ON_DEVICE' | 'IN_CLOUD'
+  latencyMs?: number
+  result?: AssessmentResult
+}
+export const assessmentInProgress = (assessment: Assessment) =>
+  assessment.status === 'pending' || assessment.status === 'running'
+export interface AssessmentLease { key: string; op: number; mode: AssessmentMode; prompt: string }
+export const assessmentReceiptSchema = z.strictObject({
+  key: z.uuid(),
+  source: z.enum(['ON_DEVICE', 'IN_CLOUD']).optional(),
+  latencyMs: z.number().int().min(0).max(150000),
+  result: assessmentSchema.optional(),
+})
 export const choiceSchema = z.strictObject({
   recipients: z.array(z.string().max(24)).max(10),
   compareAllocation: z.boolean().optional(),

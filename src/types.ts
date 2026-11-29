@@ -2,7 +2,7 @@ export type AgentStatus = 'ready' | 'running' | 'completed' | 'quarantined' | 'r
 export type Capability = 'analyze' | 'read-evidence' | 'summarize' | 'coordinate' | 'inspect' | 'delegate' | 'spawn' | 'verify' | 'external-mock'
 export type InferenceSource = 'ON_DEVICE' | 'IN_CLOUD'
 export type RequestMode = 'PREFER_ON_DEVICE' | 'ONLY_ON_DEVICE' | 'ONLY_IN_CLOUD'
-export type Page = 'overview' | 'agents' | 'missions' | 'inspector' | 'messages' | 'diagnostics' | 'governance' | 'budget' | 'settings' | 'lab' | 'analytics' | 'fulfilment'
+export type Page = 'overview' | 'agents' | 'missions' | 'inspector' | 'messages' | 'diagnostics' | 'governance' | 'budget' | 'settings' | 'lab' | 'analytics' | 'fulfilment' | 'replay'
 
 export interface Agent {
   id: string

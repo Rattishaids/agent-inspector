@@ -2,9 +2,15 @@
 
 Agent Inspector provides independent security, behavioural intelligence and recovery for multi-agent systems. The fulfilment lab demonstrates the product with ten worker roles and a separate loopback control plane. Firebase AI Logic runs on Spark. [Permanent product direction](AGENTS.md)
 
+**Judging demo.** Follow the verified Firebase run from launch through denial, recovery and validation in a signed-out browser. Classic Firebase Hosting serves the recorded walkthrough. [Open the guided replay](https://agent-inspector-4951d.web.app/)
+
 ## Run
 
+Use Node.js 24 or newer.
+
 ```powershell
+git clone https://github.com/Rattishaids/agent-inspector.git
+cd agent-inspector
 npm ci
 npm run dev
 ```
@@ -32,14 +38,15 @@ Open **[Fulfilment lab](http://127.0.0.1:5173/#fulfilment)** for the ten-role pl
 
 The workspace is associated with **agent-inspector-4951d** in .firebaserc. A Web app named **Agent Inspector** was registered (app ID 1:548155626873:web:c0fce0bb8ed103cd688ba8). Its public Web SDK configuration is in ignored .env.local. The authenticated official Firebase MCP server confirmed **Billing Enabled: No**, and its firebase_init tool successfully provisioned **AI Logic** for that Web app. No service-account or separate Gemini API key was requested or configured.
 
-The central configuration offers **gemini-3.8-flash**, **gemini-4-hydrogen** for higher reasoning and **gemini-3.5-flash-lite** as an explicit cloud-only option. Firebase JS SDK 13.4.0 uses Firebase AI Logic, GoogleAIBackend, inCloudParams and Firebase-managed Gemini authorization.
+The verified default is **gemini-3.5-flash-lite**. Higher reasoning is configurable and defaults to **gemini-4-hydrogen**. Firebase JS SDK 13.4.0 uses Firebase AI Logic, GoogleAIBackend, inCloudParams and Firebase-managed Gemini authorization.
 
 Actual verification so far:
 
 - **Operator-verified ON_DEVICE:** PREFER_ON_DEVICE returned actual ON_DEVICE through Chrome Prompt API in **39,681 ms**. This successful browser profile and its initialization path are preserved. The isolated automation profile has different Chrome model availability; it does not invalidate the operator's result.
 - **App Check verified:** the operator confirmed **Check cloud authorization → Verified** in the working Chrome profile. A separate SDK-generated token was registered for the isolated verification profile under the same Web app. Sanitized network evidence shows HTTP **200** for token exchange, including **limited_use:true**. List-debug-token responses omit secret values, so a missing token field cannot establish a mismatch.
-- **Cloud verified on Spark with Flash-Lite.** The diagnostic returned HTTP 200 and the SDK reported `IN_CLOUD`. In **AI Diagnostics**, select **Cloud only** and **Flash-Lite cloud model**. In **Fulfilment lab**, choose **Firebase · cloud only** and `gemini-3.5-flash-lite`. The earlier requests using Flash and Hydrogen returned HTTP 500 or timed out. [Cloud diagnostic evidence](docs/FIREBASE_CLOUD_DIAGNOSTICS.md)
+- **Cloud verified on Spark with Flash-Lite.** The diagnostic and complete recovery mission returned `IN_CLOUD` responses. Select **Cloud only** in Diagnostics or **Firebase · cloud only** in the Fulfilment lab. [Cloud diagnostic evidence](docs/FIREBASE_CLOUD_DIAGNOSTICS.md)
 - Mission semantic screening uses the same Firebase adapter, a compact single-turn schema and fail-closed gateway. Automated tests mock inference and establish routing/enforcement, not successful live mission screening or speed improvements.
+- For a live Inspector assessment, select **On-device only** in the Fulfilment lab and click **Prepare on-device Inspector** in supported Chrome. Launch the recovery scenario and inspect the advisory receipt during operator review. The receipt lists the operation, SDK source, latency and review state. [Hybrid assessment and evidence](docs/RELEASE.md#hybrid-security-assessment)
 
 ### Local verification and App Check troubleshooting
 
@@ -56,7 +63,7 @@ No login is currently required. If authentication expires, run:
 npx -y firebase-tools@latest login
 ```
 
-Optional Google operator sign-in requires enabling Google in Firebase Authentication and authorizing localhost/127.0.0.1 without scheme or port. Production is not configured/deployed: configure a real reCAPTCHA Enterprise App Check provider, public site key and production domains before any future deployment. Local debug mode is restricted to localhost development; enforcement is never disabled.
+Optional Google operator sign-in requires enabling Google in Firebase Authentication and authorizing localhost/127.0.0.1 without scheme or port. The public replay serves static evidence. A future hosted live-inference build would require a production reCAPTCHA Enterprise provider and an approved domain. App Check stays enforced.
 
 Official references: [hybrid setup](https://firebase.google.com/docs/ai-logic/hybrid/web/get-started), [configuration](https://firebase.google.com/docs/ai-logic/hybrid/web/configuration-options), [models](https://firebase.google.com/docs/ai-logic/models), [App Check](https://firebase.google.com/docs/ai-logic/app-check), [debug provider](https://firebase.google.com/docs/app-check/web/debug-provider).
 
@@ -91,7 +98,7 @@ LocalStorage retains agent lifecycle/proposals and conservative workspace usage.
 - src/runtime/ — preserved V1 engine/scheduler/security; V2 extends the existing BoundedScheduler rather than introducing another framework.
 - src/components/ — preserved agents/governance/budgets/diagnostics and upgraded mission configuration.
 
-See [visual direction](docs/UI_DIRECTION.md), [competitor research](docs/COMPETITOR_RESEARCH.md), [implementation plan](docs/V2_IMPLEMENTATION_PLAN.md), and [engineering requirements](AGENTS.md).
+See the [architecture and Firebase integration](docs/ARCHITECTURE.md), [judging and submission guide](docs/SUBMISSION.md), [release and verification guide](docs/RELEASE.md), [visual direction](docs/UI_DIRECTION.md) and [engineering requirements](AGENTS.md).
 
 ## Checks and development integrations
 
@@ -106,4 +113,4 @@ Browser tests use installed Google Chrome and an isolated **test-mode server on 
 
 Four official Firebase skills are installed in .agents/skills. Project MCP configuration lives in .codex/config.toml and .mcp.json. scripts/firebase-mcp.mjs is a development client for the official Firebase CLI MCP server, used to inspect billing/project state and provision AI Logic; it is separate from runtime sandbox tools. Remote operations require the authenticated account and explicit project context. The separate Firebase plugin installation has not been verified. Editor extension recommendations are not a claim that extensions were installed.
 
-Dependencies, .env.local, tokens, Firebase logs, live browser profiles, screenshots, test reports and generated builds remain ignored. No public deployment or paid service was created.
+Dependencies, .env.local, tokens, Firebase logs, live browser profiles, screenshots, test reports and generated builds remain ignored. The static walkthrough uses classic Firebase Hosting on Spark. [Apache 2.0 license](LICENSE)

@@ -2,10 +2,13 @@
   "name": "agent-inspector",
   "private": true,
   "version": "2.0.0",
+  "license": "Apache-2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:replay": "tsc -b && vite build --mode replay --outDir dist-replay && node -e \"require('fs').copyFileSync('LICENSE', 'dist-replay/LICENSE')\"",
+    "preview:replay": "vite preview --mode replay --outDir dist-replay --port 4173",
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",

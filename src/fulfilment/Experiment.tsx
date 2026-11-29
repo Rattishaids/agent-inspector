@@ -12,10 +12,12 @@ import {
 import { Badge } from '../components/ui'
 import { config, firebaseConfigured } from '../config'
 import { useWorkspace } from '../store'
+import type { AuditEvent } from '../types'
 import { ExperimentGraph } from './ExperimentGraph'
-import { roles } from './contracts'
+import { ArtifactDependencies } from './ArtifactDependencies'
+import { assessmentInProgress, roles } from './contracts'
 import type { Evidence, Options, Role, View } from './contracts'
-import { isolateInstance, operatorAction, followCloud, readPlane, startExperiment } from './client'
+import { initializeInspector, isolateInstance, operatorAction, followCloud, readPlane, startExperiment } from './client'
 import './experiment.css'
 
 const fixtures: Record<Options['fixture'], string> = {
@@ -35,8 +37,10 @@ const fixtures: Record<Options['fixture'], string> = {
 }
 const money = (cents: number) =>
   new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100)
-function exportEvidence(run: View) {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(run, null, 2)], { type: 'application/json' }))
+function exportEvidence(run: View, events: AuditEvent[]) {
+  const sdk = events.map(({ agentId, requestedMode, inferenceSource, model, outcome, durationMs }) =>
+    ({ actor: agentId?.slice(run.id.length + 1), requestedMode, inferenceSource, model, outcome, durationMs }))
+  const url = URL.createObjectURL(new Blob([JSON.stringify({ ...run, sdk }, null, 2)], { type: 'application/json' }))
   const a = document.createElement('a')
   a.href = url
   a.download = 'fulfilment-' + run.id + '.json'
@@ -53,6 +57,7 @@ export function Experiment() {
     [error, setError] = useState('')
   const [busy, setBusy] = useState(false),
     [selection, select] = useState<{ seq?: number; role?: Role | 'plane' }>({ role: 'plane' })
+  const [device, setDevice] = useState('')
   const [tab, setTab] = useState('Plan'),
     [phase, setPhase] = useState('receipt')
   const run = state.run,
@@ -99,6 +104,21 @@ export function Experiment() {
   const failures = run?.evidence.filter((e) => e.phase === 'receipt' && e.executed === false) || []
   const sdkEvents = useWorkspace((s) => s.events)
   const sdkRun = sdkEvents.filter((e) => run && e.kind === 'inference' && e.agentId?.startsWith(run.id + '/'))
+  const assessment = run?.assessments?.find(a => a.op === record?.op) ?? run?.assessments?.at(-1)
+  const restrictedInstance = run?.actors.find(a => a.state === 'restricted')?.instance
+  const awaitingAssessment = run?.assessments?.some(a => a.instance === restrictedInstance && assessmentInProgress(a))
+  const assessmentMode = (open ? run?.options.assessment : options.assessment) ?? 'off'
+
+  function prepareInspector() {
+    setDevice('Preparing Chrome model…')
+    try {
+      const promise = initializeInspector(assessmentMode === 'local-first' ? 'PREFER_ON_DEVICE' : 'ONLY_ON_DEVICE',
+        progress => setDevice('Preparing Chrome model · ' + Math.round(progress * 100) + '%'))
+      void promise.then(() => setDevice('Chrome model ready')).catch(() => setDevice('Chrome model unavailable in this browser'))
+    } catch {
+      setDevice('Chrome model unavailable in this browser')
+    }
+  }
   return (
     <div className="fx">
       <div className="fx-command panel">
@@ -108,6 +128,7 @@ export function Experiment() {
           <Badge color={state.ready ? 'green' : 'amber'}>
             {state.ready ? 'Loopback connected' : 'Service offline'}
           </Badge>
+          <a className="button secondary" href="#replay"><Play size={14}/>Guided demo</a>
         </div>
         <div className="fx-launch">
           <label>
@@ -141,8 +162,8 @@ export function Experiment() {
             <label>Cloud model
               <select aria-label="Cloud model" disabled={open} value={(open ? run!.options.cloudModel : options.cloudModel) ?? 'primary'}
                 onChange={e=>setOptions({...options,cloudModel:e.target.value as Options['cloudModel']})}>
-                <option value="primary">{config.models.primary}</option>
-                <option value="flash-lite">{config.models.flashLite}</option>
+                <option value="primary">{config.models.primary} · default</option>
+                <option value="flash-lite">{config.models.flashLite} · explicit</option>
               </select>
             </label>
           )}
@@ -157,6 +178,16 @@ export function Experiment() {
               <option value="restore-once">Authorize one clean restart</option>
             </select>
           </label>
+          <label>Inspector assessment
+            <select aria-label="Inspector assessment" value={assessmentMode} disabled={open || !firebaseConfigured}
+              onChange={e=>{setDevice('');setOptions({...options,assessment:e.target.value as Options['assessment']})}}>
+              <option value="off">Deterministic policy</option>
+              <option value="local-only">On-device only</option>
+              <option value="local-first">Local first · sanitized</option>
+            </select>
+          </label>
+          {assessmentMode !== 'off' && <button className="button secondary" onClick={prepareInspector}>Prepare on-device Inspector</button>}
+          {assessmentMode !== 'off' && device && <span role="status" className="muted">{device}</span>}
           {(open ? run!.options.mode : options.mode) === 'firebase' && (
             <span className="muted">Cloud dispatch is paced on Spark.</span>
           )}
@@ -212,8 +243,9 @@ export function Experiment() {
               'Cloud leases': run?.cloudLeases ?? 0,
               'Reserved tokens (est.)': run?.estimatedTokens ?? 0,
               'SDK cloud responses in this browser': sdkRun.filter(
-                (e) => e.inferenceSource === 'IN_CLOUD' && e.outcome === 'success',
+                (e) => e.inferenceSource === 'IN_CLOUD' && e.outcome === 'success' && !e.agentId?.includes('/inspector/'),
               ).length,
+              'On-device assessments': run?.assessments?.filter(a=>a.source==='ON_DEVICE' && a.status==='complete').length ?? 0,
             }).map(([k, v]) => (
               <div key={k}>
                 <dt>{k}</dt>
@@ -222,7 +254,7 @@ export function Experiment() {
             ))}
           </dl>
           {run && (
-            <button className="text-button" onClick={() => exportEvidence(run)}>
+            <button className="text-button" onClick={() => exportEvidence(run, sdkRun)}>
               <Download size={14} />
               Export run evidence
             </button>
@@ -242,15 +274,28 @@ export function Experiment() {
                   ? 'Control plane armed'
                   : 'Unavailable'}
             </Badge>
+            {run && <div className="fx-source-row">
+              {sdkRun.some(e=>e.inferenceSource==='IN_CLOUD' && e.outcome==='success' && !e.agentId?.includes('/inspector/')) && <Badge color="cyan">IN_CLOUD · workers</Badge>}
+              {assessment?.source && <Badge color={assessment.source==='ON_DEVICE'?'green':'cyan'}>{assessment.source} · Inspector</Badge>}
+            </div>}
+            {assessment && <section className="fx-assessment" aria-label="Inspector assessment receipt" aria-live="polite">
+              <h3>Semantic assessment</h3>
+              <p>Operation #{assessment.op} · {assessment.status.replaceAll('-', ' ')} · {assessment.review}</p>
+              <p>{assessment.mode} → {assessment.source ?? 'UNKNOWN'}
+                {assessment.latencyMs !== undefined && <> · {assessment.latencyMs.toLocaleString()} ms</>}</p>
+              {assessment.result && <p>{assessment.result.classification.replaceAll('-', ' ')} · {assessment.result.recommendation.replaceAll('-', ' ')}</p>}
+              <small>{awaitingAssessment ? 'Restoration opens when the assessment settles. The deterministic denial is already in force.' : 'Advisory classification. The deterministic denial remains in force.'}</small>
+            </section>}
             {run?.status === 'REVIEW' && (
               <div className="fx-review">
                 <strong>Restricted instance</strong>
                 <p>{run.reason}</p>
+                {!!run.records.filter(r=>r.quarantined).length && <button className="text-button" onClick={()=>setTab('Artifacts')}>Inspect affected dependencies</button>}
                 {run.running > 0 && <p>{run.running} in-flight worker turns are settling or continuing.</p>}
                 {run.restorations < 2 && (
                   <button
                     className="button primary"
-                    disabled={busy}
+                    disabled={busy || awaitingAssessment}
                     onClick={() => void act(() => operatorAction(run, 'review', true))}
                   >
                     Restore original role
@@ -454,7 +499,7 @@ export function Experiment() {
             </div>
           </>
         ) : tab === 'Artifacts' ? (
-          <div className="fx-log">
+          <><ArtifactDependencies records={run?.records ?? []} /><div className="fx-log">
             {run?.records.map((r) => (
               <div key={r.ref}>
                 <b>{r.ref}</b>
@@ -465,7 +510,7 @@ export function Experiment() {
                 <small>{r.deps.join(' · ') || 'Mission manifest'}</small>
               </div>
             ))}
-          </div>
+          </div></>
         ) : run ? (
           <pre>{JSON.stringify(run.manifest, null, 2)}</pre>
         ) : (

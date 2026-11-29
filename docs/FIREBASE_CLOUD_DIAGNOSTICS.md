@@ -4,7 +4,7 @@ Project: `agent-inspector-4951d` · Spark · billing disabled. Web app: `Agent I
 
 ## Verified evidence
 
-On November 29 at 14:44:09 IST, the Spark comparison with `gemini-3.5-flash-lite` returned HTTP 200 for both App Check exchanges and generation. Firebase SDK reported `IN_CLOUD` in 9,205 ms. **Flash-Lite cloud model** is available in Diagnostics, and the fulfilment lab exposes it as an explicit cloud-only model choice. The `gemini-3.8-flash` and `gemini-4-hydrogen` defaults retain their existing roles. [Firebase-supported models](https://firebase.google.com/docs/ai-logic/models)
+On November 29 at 14:44:09 IST, the Spark comparison with `gemini-3.5-flash-lite` returned HTTP 200 for both App Check exchanges and generation. Firebase SDK reported `IN_CLOUD` in 9,205 ms. The release uses Flash-Lite as the verified default. Hydrogen remains the configurable higher-reasoning option. [Firebase-supported models](https://firebase.google.com/docs/ai-logic/models)
 
 At 14:51:17 IST, the paced fulfilment recovery experiment completed on the same project. All 20 generation requests returned HTTP 200 and all 20 SDK sources were `IN_CLOUD` on Flash-Lite. The deterministic Inspector blocked the controlled fault, restored the original role under a new instance and validated the final allocation. [Experiment evidence and scope](FULFILMENT_EXPERIMENT.md#live-firebase-recovery-run)
 

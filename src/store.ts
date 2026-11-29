@@ -30,7 +30,8 @@ interface Workspace {
 }
 
 export const useWorkspace = create<Workspace>()(persist((set, get) => ({
-  page: typeof window !== 'undefined' && window.location.hash === '#fulfilment' ? 'fulfilment' : 'overview',
+  page: typeof window !== 'undefined' && window.location.hash === '#replay' ? 'replay'
+    : typeof window !== 'undefined' && window.location.hash === '#fulfilment' ? 'fulfilment' : 'overview',
   agents: initialAgents,
   selectedAgent: null,
   events: [],

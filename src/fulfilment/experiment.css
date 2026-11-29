@@ -381,37 +381,55 @@
 .fx-log strong {
   font-weight: 500;
 }
-.page-fulfilment .workspace-footer {
+:is(.page-fulfilment, .page-replay) .workspace-footer {
   display: none;
 }
+.fx-assessment { border-top: 1px solid #27465a; margin-top: 16px; padding-top: 12px; }
+.fx-source-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.fx-dependencies { position: relative; width: 100%; height: 350px; background: #060f1c; border-block: 1px solid #28475b; }
+.fx-dependencies .react-flow { --xy-background-color: #060f1c; }
+.fx-replay-steps { display: flex; gap: 8px; flex-wrap: wrap; }
+.fx-replay-steps button[aria-pressed=true] { border-color: #6bd7e4; color: #a2ecf3; background: #11293a; }
+.fx-replay details { padding: 10px 13px; }
+.fx-replay summary { cursor: pointer; color: #b7e9f5; }
+.fx-hosted { max-width: 1760px; margin: 0 auto; padding: 20px clamp(12px, 3vw, 44px); }
+.fx-hosted-heading { margin-bottom: 17px; }
+.fx-hosted-heading strong { color: #8ff2eb; font: 700 .77rem ui-monospace, monospace; letter-spacing: .22rem; }
+.fx-hosted-heading h1 { margin: 8px 0 4px; font-size: clamp(1.45rem, 3vw, 2.05rem); }
+.fx-hosted-heading p { margin: 0; color: #a6b9cc; }
+@media (min-width: 1101px) {
+  .fx-workspace { height: clamp(475px, 61vh, 690px); }
+  .fx-workspace > .panel { min-height: 0; }
+  .fx-workspace > :is(.fx-metrics, .fx-inspect) { overflow-y: auto; scrollbar-width: thin; }
+}
 @media (min-width: 1100px) {
-  .page-fulfilment .sidebar {
+  :is(.page-fulfilment, .page-replay) .sidebar {
     width: 60px;
   }
-  .page-fulfilment .sidebar .nav-item {
+  :is(.page-fulfilment, .page-replay) .sidebar .nav-item {
     width: 40px;
     height: 36px;
     margin: 4px 10px;
     padding: 10px;
     justify-content: center;
   }
-  .page-fulfilment .sidebar nav {
+  :is(.page-fulfilment, .page-replay) .sidebar nav {
     padding: 0;
   }
-  .page-fulfilment .nav-item > span,
-  .page-fulfilment .sidebar .nav-group-label,
-  .page-fulfilment .sidebar .brand > span:last-child,
-  .page-fulfilment .workspace-selector,
-  .page-fulfilment .sidebar-bottom {
+  :is(.page-fulfilment, .page-replay) .nav-item > span,
+  :is(.page-fulfilment, .page-replay) .sidebar .nav-group-label,
+  :is(.page-fulfilment, .page-replay) .sidebar .brand > span:last-child,
+  :is(.page-fulfilment, .page-replay) .workspace-selector,
+  :is(.page-fulfilment, .page-replay) .sidebar-bottom {
     display: none;
   }
-  .page-fulfilment .sidebar .brand {
+  :is(.page-fulfilment, .page-replay) .sidebar .brand {
     padding: 12px;
   }
-  .page-fulfilment .sidebar {
+  :is(.page-fulfilment, .page-replay) .sidebar {
     overflow: hidden;
   }
-  .page-fulfilment .workspace-main {
+  :is(.page-fulfilment, .page-replay) .workspace-main {
     width: calc(100% - 60px);
     margin-left: 60px;
   }

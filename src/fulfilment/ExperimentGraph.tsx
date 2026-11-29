@@ -101,11 +101,13 @@ export function ExperimentGraph({
   online,
   pick,
   inspect,
+  recorded = false,
 }: {
   run: View | null
   online: boolean
   pick: (e: Evidence) => void
   inspect: (r: Role | 'plane') => void
+  recorded?: boolean
 }) {
   const reduced = useReducedMotion(),
     [expanded, setExpanded] = useState(false)
@@ -132,7 +134,7 @@ export function ExperimentGraph({
       role: 'plane',
       name: 'Inspector',
       instance: 'control plane',
-      state: online && (run?.ready ?? true) ? 'armed' : 'offline',
+      state: recorded ? 'recorded' : online && (run?.ready ?? true) ? 'armed' : 'offline',
       index: 0,
     },
   })
@@ -174,7 +176,7 @@ export function ExperimentGraph({
       type: 'handoff',
       source,
       target,
-      data: { event: e, recent: !reduced && !!run && (run.status === 'RUNNING' || run.status === 'REVIEW') && run.sampled - e.at < 900 },
+      data: { event: e, recent: !recorded && !reduced && !!run && (run.status === 'RUNNING' || run.status === 'REVIEW') && run.sampled - e.at < 900 },
       markerEnd: { type: MarkerType.ArrowClosed, color },
       style: { stroke: color, strokeWidth: e.executed ? 1.5 : 2.8 },
       interactionWidth: 22,

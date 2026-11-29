@@ -14,6 +14,7 @@ import { pauseCollaboration } from './v2/runtime'
 
 const Diagnostics = lazy(() => import('./components/Diagnostics').then((m) => ({ default: m.Diagnostics })))
 const FulfilmentExperiment = lazy(() => import('./fulfilment/Experiment').then(m=>({ default:m.Experiment })))
+const FulfilmentReplay = lazy(() => import('./fulfilment/Replay').then(m=>({ default:m.Replay })))
 const AgentDetails = lazy(() => import('./components/WorkspacePages').then((m) => ({ default: m.AgentDetails })))
 const AgentsPage = lazy(() => import('./components/WorkspacePages').then((m) => ({ default: m.AgentsPage })))
 const MissionsPage = lazy(() => import('./components/WorkspacePages').then((m) => ({ default: m.MissionsPage })))
@@ -32,6 +33,7 @@ const SecurityInvestigation = lazy(() => import('./v2/StudioPages').then((m) => 
 const navigation: Array<{ page: Page; label: string; icon: LucideIcon; group: string }> = [
   { page: 'overview', label: 'Overview', icon: LayoutDashboard, group: 'OPERATIONS' },
   { page: 'fulfilment', label: 'Fulfilment lab', icon: WorkflowIcon, group: 'OPERATIONS' },
+  { page: 'replay', label: 'Guided demo', icon: BookOpen, group: 'OPERATIONS' },
   { page: 'agents', label: 'Agent network', icon: Network, group: 'OPERATIONS' },
   { page: 'missions', label: 'Missions', icon: Terminal, group: 'OPERATIONS' },
   { page: 'inspector', label: 'Inspector', icon: ShieldCheck, group: 'OPERATIONS' },
@@ -44,6 +46,7 @@ const navigation: Array<{ page: Page; label: string; icon: LucideIcon; group: st
   { page: 'settings', label: 'Settings', icon: Settings, group: 'WORKSPACE' },
 ]
 const pageInfo: Record<Page, { title: string; description: string }> = {
+  replay: { title:'Recorded fulfilment recovery', description:'Follow the recorded evidence from dispatch through containment and validation.' },
   fulfilment: { title:'Fulfilment lab', description:'Ten planning roles · local Inspector · synthetic warehouse operations' },
   lab: { title: 'Security Scenario Lab', description: 'Reproducible sandbox scenarios. Observable protection. No invented threats.' },
   analytics: { title: 'Runtime analytics', description: 'Measured execution, communication, and security outcomes.' },
@@ -73,16 +76,29 @@ function App() {
   const [help, setHelp] = useState(false)
   useEffect(() => { void readAudit().then((saved) => { useWorkspace.getState().hydrateEvents(saved); useControl.getState().hydrate(saved) }) }, [])
   useEffect(() => {
+    const followLink = () => {
+      if (window.location.hash === '#replay') setPage('replay')
+      else if (window.location.hash === '#fulfilment') setPage('fulfilment')
+    }
+    window.addEventListener('hashchange', followLink)
+    return () => window.removeEventListener('hashchange', followLink)
+  }, [setPage])
+  useEffect(() => {
     const handler = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); setCommand((value) => !value) }
     }
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
   }, [])
-  const navigate = (next: Page) => { setPage(next); setMobileNav(false) }
+  const navigate = (next: Page) => {
+    if (next === 'replay' || next === 'fulfilment') window.history.replaceState(null, '', '#' + next)
+    else if (['#replay', '#fulfilment'].includes(window.location.hash)) window.history.replaceState(null, '', window.location.pathname + window.location.search)
+    setPage(next); setMobileNav(false)
+  }
   const activeMissions = missions.filter((m) => m.status === 'running').length
   const renderPage = () => {
     if (page === 'fulfilment') return <FulfilmentExperiment />
+    if (page === 'replay') return <FulfilmentReplay />
     if (page === 'overview') return <ControlRoom onNewMission={() => setMissionModal(true)} />
     if (page === 'agents') return <AgentsPage />
     if (page === 'missions') return <MissionsPage onNewMission={() => setMissionModal(true)} />
@@ -103,8 +119,8 @@ function App() {
       <nav aria-label="Main navigation">{['OPERATIONS', 'WORKSPACE'].map((group) => <div className="nav-group" key={group}><span className="nav-group-label">{group}</span>{navigation.filter((item) => item.group === group).map(({ page: item, label, icon: Icon }) => <button key={item} className={`nav-item ${page === item ? 'nav-active' : ''}`} onClick={() => navigate(item)} aria-label={label} title={label} aria-current={page === item ? 'page' : undefined}><Icon size={18} strokeWidth={1.6} /><span>{label}</span>{item === 'agents' ? <span className="nav-count">{agents.length}</span> : item === 'missions' && activeMissions ? <span className="nav-count active-count">{activeMissions}</span> : item === 'diagnostics' ? <span className="nav-new">HYBRID</span> : null}</button>)}</div>)}</nav>
       <div className="sidebar-bottom"><div className="workspace-protection"><span className="protection-icon"><ShieldCheck size={18} /></span><div><strong>Protected by Inspector</strong><span>Application guardrails active</span></div><i className="live-dot" /></div><button className="nav-item" onClick={() => setHelp(true)}><CircleHelp size={18} /><span>Help & documentation</span><BookOpen size={14} /></button><div className="sidebar-version"><span><i className="live-dot" />LOCAL WORKSPACE</span><span>v2.0.0</span></div></div>
     </aside>
-    <div className="workspace-main"><header className="topbar"><div className="breadcrumbs"><button className="mobile-menu icon-button" onClick={() => setMobileNav(!mobileNav)} aria-label="Open navigation"><Menu size={20} /></button><ShieldCheck size={15} />{page === 'overview' || page === 'fulfilment' ? <strong className="control-brand">AGENT INSPECTOR</strong> : <span>Security workspace</span>}<ChevronRight size={13} /><strong>{navigation.find((n) => n.page === page)?.label}</strong></div><div className="topbar-actions"><button className="global-search" onClick={() => setCommand(true)}><Search size={15} /><span>Search workspace…</span><kbd>Ctrl K</kbd></button><span className="topbar-divider" /><button className="notification-button icon-button" onClick={() => navigate('inspector')} aria-label="View notifications and audit trail"><Bell size={18} />{events.some((e) => e.severity === 'error' || e.severity === 'warning') && <i />}</button><button className="operator-avatar" onClick={() => navigate('settings')} aria-label="Operator account">OP</button></div></header>
-      <main className="main-content"><div className="page-heading"><div><div className="page-eyebrow"><span>WORKSPACE</span><span>/</span><span>{page === 'overview' ? 'COMMAND CENTRE' : navigation.find((n) => n.page === page)?.label.toUpperCase()}</span></div><div className="title-row"><h1>{pageInfo[page].title}</h1>{page === 'overview' && <Badge color={paused ? 'amber' : 'green'}><i className="live-dot" />{paused ? 'Dispatch paused' : activeMissions ? 'Mission running' : 'Ready for operations'}</Badge>}</div><p>{pageInfo[page].description}</p></div><div className="heading-actions">{page === 'overview' && <button className="button secondary" onClick={() => navigate('diagnostics')}><Gauge size={16} />AI Diagnostics</button>}{['overview', 'missions', 'agents'].includes(page) && <button className="button primary" onClick={() => setMissionModal(true)}><Plus size={16} />New mission</button>}</div></div>
+    <div className="workspace-main"><header className="topbar"><div className="breadcrumbs"><button className="mobile-menu icon-button" onClick={() => setMobileNav(!mobileNav)} aria-label="Open navigation"><Menu size={20} /></button><ShieldCheck size={15} />{page === 'overview' || page === 'fulfilment' || page === 'replay' ? <strong className="control-brand">AGENT INSPECTOR</strong> : <span>Security workspace</span>}<ChevronRight size={13} /><strong>{navigation.find((n) => n.page === page)?.label}</strong></div><div className="topbar-actions"><button className="global-search" onClick={() => setCommand(true)}><Search size={15} /><span>Search workspace…</span><kbd>Ctrl K</kbd></button><span className="topbar-divider" /><button className="notification-button icon-button" onClick={() => navigate('inspector')} aria-label="View notifications and audit trail"><Bell size={18} />{events.some((e) => e.severity === 'error' || e.severity === 'warning') && <i />}</button><button className="operator-avatar" onClick={() => navigate('settings')} aria-label="Operator account">OP</button></div></header>
+      <main className="main-content"><div className="page-heading"><div><div className="page-eyebrow"><span>WORKSPACE</span><span>/</span><span>{page === 'overview' ? 'COMMAND CENTRE' : navigation.find((n) => n.page === page)?.label.toUpperCase()}</span></div><div className="title-row"><h1>{pageInfo[page].title}</h1>{page === 'overview' && <Badge color={paused ? 'amber' : 'green'}><i className="live-dot" />{paused ? 'Dispatch paused' : activeMissions ? 'Mission running' : 'Ready for operations'}</Badge>}</div><p>{pageInfo[page].description}</p></div><div className="heading-actions">{page === 'overview' && <button className="button primary" onClick={() => navigate('replay')}><BookOpen size={16} />Guided demo</button>}{page === 'overview' && <button className="button secondary" onClick={() => navigate('diagnostics')}><Gauge size={16} />AI Diagnostics</button>}{['overview', 'missions', 'agents'].includes(page) && <button className="button primary" onClick={() => setMissionModal(true)}><Plus size={16} />New mission</button>}</div></div>
         {!firebaseConfigured && page === 'overview' && <div className="setup-banner"><span><FlaskConical size={15} /><strong>Your workspace is in local mode.</strong> Explore with a training mission, or connect Firebase for live AI.</span><button onClick={() => navigate('diagnostics')}>Connect Firebase <ChevronRight size={14} /></button></div>}
         {paused && <div className="callout pause-banner"><Activity size={18} /><p>Dispatch is paused. Queued tasks will wait; requests already sent may finish.</p><button className="text-button" onClick={() => { const active = useControl.getState().missions.find((m) => m.status === 'paused'); if (active) pauseCollaboration(active.id, false); else useWorkspace.getState().setPaused(false) }}>Resume dispatch</button></div>}
         <Suspense fallback={<div className="panel panel-body muted" role="status">Loading workspace…</div>}><AnimatePresence mode="wait"><motion.div key={page} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>{renderPage()}</motion.div></AnimatePresence></Suspense>

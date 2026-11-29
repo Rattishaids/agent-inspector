@@ -1,6 +1,6 @@
 export const config = Object.freeze({
   models: {
-    primary: import.meta.env.VITE_PRIMARY_MODEL || 'gemini-3.8-flash',
+    primary: import.meta.env.VITE_PRIMARY_MODEL || 'gemini-3.5-flash-lite',
     reasoning: import.meta.env.VITE_REASONING_MODEL || 'gemini-4-hydrogen',
     flashLite: import.meta.env.VITE_FLASH_LITE_MODEL || 'gemini-3.5-flash-lite',
   },

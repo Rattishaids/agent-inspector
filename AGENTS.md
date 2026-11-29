@@ -19,12 +19,16 @@ Agent Inspector is independent security, behavioural intelligence and recovery i
 
 Keep Firebase on Spark, retain the working on-device diagnostic and use Firebase AI Logic for cloud inference. Document the scope of the local trust boundary and the evidence for any live inference claim.
 
+The fulfilment Inspector may issue an expiring advisory assessment lease for its own bounded, redacted denial receipt. Keep local-only evidence on device. Any cloud-capable assessment uses the shared dispatch pacing and mission budget. Record actual SDK source, latency and review state. A classifier response never grants authority or replaces the deterministic decision.
+
+The static judging build replays sanitized recorded evidence. It contains no worker dispatch or provider calls. Keep the independent service on loopback and request operator approval before hosting or publishing a release.
+
 This directory is the application root. Use React, TypeScript and Vite for the Inspector command centre. Preserve the ten-role experiment, typed communication, bounded scheduling, governance, budget controls, evidence graph and Firebase Hybrid AI Diagnostics. Keep the experiment usable without Firebase configuration through an explicitly labeled deterministic fixture. Report actual inference only when the SDK supplies the source.
 
 ## Firebase AI Logic (November 2026)
 - Follow current official Firebase documentation and installed SDK types.
 - Use Firebase AI Logic with the Gemini Developer API (`GoogleAIBackend`). Never call Gemini REST or third-party model APIs directly.
-- Keep model identifiers in centralized configuration. Primary: `gemini-3.8-flash`; higher reasoning: `gemini-4-hydrogen`. Do not use deprecated Gemini 2.5 identifiers or invent a cloud identifier for the browser's local model.
+- Keep model identifiers in centralized configuration. Verified default: `gemini-3.5-flash-lite`. Higher reasoning is configurable and defaults to `gemini-4-hydrogen`. Cloud model verification is specific to the project and SDK response. The browser's local model runs through Chrome Prompt API.
 - Configure cloud models through `inCloudParams`.
 - Firebase manages Gemini authorization. Never configure or expose a separate Gemini API key. The Firebase web configuration API key is a distinct, public Firebase project identifier.
 - Use Firebase JavaScript SDK >=12.5.0. Web local inference uses Chrome Prompt API, requires Chrome Desktop >=139 and compatible hardware/model availability.
