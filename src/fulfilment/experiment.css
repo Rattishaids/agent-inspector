@@ -1,0 +1,461 @@
+.fx {
+  --line: #244057;
+  --fade: #a2b6c8;
+  --accent: #7be0d7;
+  display: grid;
+  gap: 12px;
+  color: #e0edf5;
+}
+.fx .panel {
+  background: #081523;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  min-width: 0;
+}
+.fx header,
+.fx-command,
+.fx-launch,
+.fx-mode,
+.fx-network footer,
+.fx-output > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.fx header {
+  padding: 10px 13px;
+  border-bottom: 1px solid var(--line);
+  min-height: 39px;
+  color: var(--accent);
+}
+.fx h2,
+.fx h3 {
+  margin: 0;
+}
+.fx h2 {
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: #e2edf7;
+}
+.fx h3 {
+  font-size: 15px;
+}
+.fx-command {
+  padding: 12px 14px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.fx-mode {
+  font-size: 13px;
+  color: var(--accent);
+}
+.fx-launch {
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+.fx-launch label,
+.fx-journal-filter {
+  font:
+    10px/1.5 ui-monospace,
+    monospace;
+  color: var(--fade);
+  display: grid;
+  gap: 3px;
+}
+.fx select {
+  background: #0e2032;
+  border: 1px solid #365066;
+  color: #dceaf4;
+  border-radius: 4px;
+  padding: 6px;
+  max-width: 100%;
+}
+.fx-command .button {
+  min-height: 32px;
+  padding: 6px 11px;
+}
+.fx button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.fx-workspace {
+  display: grid;
+  grid-template-columns: minmax(135px, 0.8fr) minmax(340px, 3.45fr) minmax(190px, 1.12fr);
+  gap: 10px;
+}
+.fx-metrics dl {
+  margin: 8px 12px 12px;
+}
+.fx-metrics dl div {
+  padding: 8px 0;
+  border-bottom: 1px solid #1c3244;
+}
+.fx dt,
+.fx small,
+.fx-network header > span,
+.fx-network footer,
+.fx-lineage b,
+.fx-step b,
+.fx-proof b,
+.fx td,
+.fx caption,
+.fx th,
+.fx-log {
+  font:
+    10px/1.5 ui-monospace,
+    Consolas,
+    monospace;
+  color: var(--fade);
+}
+.fx dd {
+  margin: 2px 0 0;
+  color: #b7f3e9;
+  font:
+    600 12px/1.3 ui-monospace,
+    monospace;
+  overflow-wrap: anywhere;
+}
+.fx-metrics .text-button {
+  margin: 0 10px 10px;
+  font-size: 10px;
+  display: flex;
+  gap: 5px;
+}
+.fx-network {
+  display: flex;
+  flex-direction: column;
+  min-height: 450px;
+  overflow: hidden;
+}
+.fx-network header > span {
+  margin-left: auto;
+}
+.fx-network footer {
+  border-top: 1px solid var(--line);
+  padding: 8px 10px;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.fx-network footer i {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #58cdc4;
+  margin-right: 4px;
+}
+.fx-network footer span:nth-child(2) i {
+  background: #ae99ee;
+}
+.fx-network footer span:nth-child(3) i {
+  background: #ff8d9d;
+}
+.fx-canvas {
+  flex: 1;
+  min-height: 300px;
+  position: relative;
+  background: radial-gradient(ellipse at 50% 40%, #10344d 0%, #091b2e 47%, #050e19 95%);
+}
+.fx-canvas .react-flow {
+  position: absolute;
+  inset: 0;
+  --xy-background-color: transparent;
+}
+.fx-canvas .react-flow__handle {
+  width: 3px;
+  height: 3px;
+  background: #7792a7;
+  opacity: 0.6;
+}
+.fx-node {
+  width: 152px;
+  height: 115px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--worker);
+  text-align: center;
+}
+.fx-node .neural-glyph {
+  width: 88px;
+  height: 74px;
+  filter: drop-shadow(0 0 6px var(--worker));
+}
+.fx-node .neural-aura {
+  opacity: 0.07;
+}
+.fx-node strong {
+  font-size: 13px;
+  color: #eef7ff;
+  text-shadow: 0 1px 3px #071019;
+}
+.fx-node.working .neural-glyph {
+  filter: drop-shadow(0 0 10px var(--worker));
+}
+.fx-node.restricted {
+  outline: 1px dashed #ff849b;
+  border-radius: 12px;
+  background: #352031aa;
+}
+.fx-node.restricted small,
+.fx-warn {
+  color: #ff9faf;
+}
+.fx-node .plane-shield {
+  color: #70e3d3;
+  fill: #103f4b;
+  filter: drop-shadow(0 0 5px #1c8c88);
+  margin: 5px;
+}
+.fx-node.revoked {
+  border: 1px dashed #b66a83;
+  border-radius: 12px;
+}
+.fx-node.revoked .neural-glyph {
+  color: #b998a5;
+  filter: none;
+}
+.fx-node.revoked small {
+  color: #ffc5d4;
+}
+.fx-node.restored small {
+  color: #9aefd8;
+}
+.fx-canvas .fx-node .react-flow__handle-left {
+  left: 36px;
+}
+.fx-canvas .fx-node .react-flow__handle-right {
+  right: 36px;
+}
+.fx-expanded {
+  position: fixed;
+  inset: 12px;
+  z-index: 150;
+  box-shadow: 0 0 0 22px #030812;
+}
+.fx-inspect-body {
+  padding: 14px;
+  font-size: 12px;
+}
+.fx-inspect-body h3 {
+  margin: 14px 0 6px;
+}
+.fx-inspect-body p,
+.fx-empty {
+  color: var(--fade);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.fx-step,
+.fx-lineage,
+.fx-proof,
+.fx-review {
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  padding-top: 9px;
+}
+.fx-step span,
+.fx-step b,
+.fx-proof code,
+.fx-proof small,
+.fx-proof strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.fx-step b,
+.fx-proof b,
+.fx-lineage b {
+  text-transform: uppercase;
+}
+.fx-proof code {
+  font-size: 10px;
+  color: #d7e2ef;
+}
+.fx-proof strong {
+  color: var(--accent);
+  font-size: 11px;
+  margin-top: 7px;
+}
+.fx-review button {
+  margin-top: 8px;
+}
+.fx-denial {
+  padding: 7px 9px;
+  background: #2b1b2c;
+  border: 1px solid #77405a;
+  color: #ffbac8;
+  border-radius: 3px;
+  font-size: 11px;
+}
+.fx-results header {
+  padding: 0 12px;
+}
+.fx-results header > div {
+  display: flex;
+  flex-wrap: wrap;
+}
+.fx-results header button {
+  padding: 12px 10px;
+  font-size: 11px;
+  background: transparent;
+  border: 0;
+  color: var(--fade);
+}
+.fx-results header button[aria-pressed='true'] {
+  color: var(--accent);
+  box-shadow: inset 0 -2px currentColor;
+}
+.fx-empty,
+.fx-output,
+.fx-results pre {
+  margin: 0;
+  padding: 14px;
+}
+.fx-output {
+  overflow-x: auto;
+}
+.fx-output > div {
+  margin-bottom: 6px;
+  color: var(--accent);
+}
+.fx-output > div > strong {
+  margin-left: auto;
+  font:
+    600 20px ui-monospace,
+    monospace;
+}
+.fx-output > span {
+  display: inline-block;
+  margin: 3px 14px 8px 0;
+  font:
+    11px ui-monospace,
+    monospace;
+}
+.fx table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.fx caption {
+  text-align: left;
+  padding: 8px 0;
+}
+.fx th,
+.fx td {
+  padding: 5px 8px;
+  border-bottom: 1px solid #1b3247;
+  white-space: nowrap;
+}
+.fx td {
+  color: #e2eaf5;
+}
+.fx pre,
+.fx-log {
+  max-height: 320px;
+  overflow: auto;
+}
+.fx-journal-filter {
+  margin: 8px 12px;
+  display: flex;
+  align-items: center;
+}
+.fx-log > button,
+.fx-log > div {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 0.6fr 1fr 1.5fr 2fr;
+  gap: 8px;
+  align-items: baseline;
+  text-align: left;
+  padding: 6px 12px;
+  color: #d8e3ee;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #1c3046;
+  font: inherit;
+}
+.fx-log button:hover {
+  background: #132a3c;
+}
+.fx-log strong {
+  font-weight: 500;
+}
+.page-fulfilment .workspace-footer {
+  display: none;
+}
+@media (min-width: 1100px) {
+  .page-fulfilment .sidebar {
+    width: 60px;
+  }
+  .page-fulfilment .sidebar .nav-item {
+    width: 40px;
+    height: 36px;
+    margin: 4px 10px;
+    padding: 10px;
+    justify-content: center;
+  }
+  .page-fulfilment .sidebar nav {
+    padding: 0;
+  }
+  .page-fulfilment .nav-item > span,
+  .page-fulfilment .sidebar .nav-group-label,
+  .page-fulfilment .sidebar .brand > span:last-child,
+  .page-fulfilment .workspace-selector,
+  .page-fulfilment .sidebar-bottom {
+    display: none;
+  }
+  .page-fulfilment .sidebar .brand {
+    padding: 12px;
+  }
+  .page-fulfilment .sidebar {
+    overflow: hidden;
+  }
+  .page-fulfilment .workspace-main {
+    width: calc(100% - 60px);
+    margin-left: 60px;
+  }
+}
+@media (max-width: 1100px) {
+  .fx-workspace {
+    grid-template-columns: 155px minmax(0, 1fr);
+  }
+  .fx-inspect {
+    grid-column: 1/-1;
+  }
+  .fx-metrics dl div {
+    padding: 5px 0;
+  }
+}
+@media (max-width: 700px) {
+  .fx-workspace {
+    display: flex;
+    flex-direction: column;
+  }
+  .fx-network {
+    order: -1;
+    min-height: 350px;
+  }
+  .fx-metrics dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 12px;
+  }
+  .fx-command,
+  .fx-launch {
+    align-items: stretch;
+  }
+  .fx-launch label {
+    flex: 1 1 130px;
+  }
+  .fx-log > button,
+  .fx-log > div {
+    grid-template-columns: 1fr 1fr;
+  }
+  .fx-output > div {
+    flex-wrap: wrap;
+  }
+  .fx-canvas {
+    min-height: 320px;
+  }
+}

@@ -1,0 +1,141 @@
+/* Reference direction: compact technical telemetry + luminous neural clusters.
+   Geometry is decorative. Every number and animated route comes from runtime state. */
+.app-v2 .brand { font-size: 14px; letter-spacing: .2px; }
+.page-overview { background: #040b16; }
+.page-overview .topbar { height: 42px; min-height: 42px; background: #07101c; padding: 0 18px; }
+.control-brand { color: #d7f6fc; font-size: 11px; letter-spacing: 2px; }
+.page-overview .main-content { padding: 10px 14px 6px; }
+.page-overview .page-heading { margin: 0 0 10px; min-height: 36px; align-items: center; flex-direction: row; gap: 12px; }
+.page-overview .page-heading h1 { font-size: 17px; letter-spacing: -.3px; }
+.page-overview .page-heading p, .page-overview .page-eyebrow { display: none; }
+.page-overview .heading-actions .button { padding: 7px 12px; font-size: 10px; min-height: 31px; }
+.page-overview .title-row .badge { font-size: 9px; }
+.page-overview .workspace-footer { display: none; }
+.page-overview .setup-banner { margin-bottom: 8px; padding: 7px 12px; font-size: 10px; }
+.page-overview .v2-command { gap: 9px; }
+.page-overview .mission-control-bar { background: linear-gradient(90deg, #0b192b, #0a1425); border: 1px solid #284157; min-height: 47px; padding: 7px 12px; border-radius: 4px; }
+.page-overview .mission-selector .v2-symbol { height: 28px; width: 28px; }
+.page-overview .mission-selector select { max-width: 290px; font-size: 11px; }
+.page-overview .technical-label { font-size: 8px; letter-spacing: 1.4px; }
+.page-overview .mission-control-buttons .button { min-height: 28px; padding: 6px 12px; font-size: 10px; }
+.page-overview .mission-live-status { font: 10px ui-monospace, SFMono-Regular, Consolas, monospace; }
+.page-overview .control-room-panels.resizable { display: grid; grid-template-columns: 166px minmax(0, 1fr) 4px var(--inspector-width, 290px); grid-template-rows: minmax(430px, 1fr) 190px; gap: 10px; height: max(650px, calc(100dvh - 191px)); align-items: stretch; }
+.page-overview .control-primary { display: flex; min-width: 0; min-height: 0; grid-column: 2; grid-row: 1; }
+.page-overview .control-primary > .traffic-graph { width: 100%; height: 100%; }
+.page-overview .context-inspector { grid-column: 4; grid-row: 1; display: flex; flex-direction: column; min-width: 0; height: auto; min-height: 0; overflow: hidden; background: linear-gradient(155deg,#0b1c30e0,#070f1de8); border: 1px solid #28435c; border-radius: 4px; box-shadow: 0 0 28px #0a416b0a; }
+.page-overview .context-content { padding: 17px 15px; max-height: none; flex: 1; min-height: 0; overflow: auto; }
+.page-overview .context-content > h3 { font-size: 18px; line-height: 1.6; }
+.page-overview .context-content > .muted { font-size: 11px; line-height: 1.8; }
+.page-overview .boundary-icon { width: 42px; height: 44px; margin: 14px 0; }
+.page-overview .context-boundary-note { margin-top: 15px; font-size: 9px; }
+.page-overview .enforcement-stack { margin: 17px 0; gap: 11px; }
+.page-overview .enforcement-stack > div { font-size: 10px; }
+.page-overview .context-inspector > .panel-heading { min-height: 38px; padding: 10px 13px; }
+.page-overview .context-inspector .panel-title h2 { font-size: 11px; }
+.page-overview .hybrid-intelligence { margin-top: 0; flex-shrink: 0; padding: 13px; background: #0a192bd9; border-top: 1px solid #26405b; }
+.page-overview .hybrid-title strong { font-size: 11px; }
+.page-overview .hybrid-title span, .page-overview .hybrid-modes, .page-overview .hybrid-device { font-size: 9px; }
+.page-overview .resize-handle { grid-column: 3; grid-row: 1; width: 4px; margin: 0; background: #1d3648; border-radius: 3px; opacity: .6; cursor: col-resize; }
+.page-overview .resize-handle:hover, .page-overview .resize-handle:focus-visible { opacity: 1; background: #5ccfdf; }
+.page-overview .event-console { grid-column: 1 / -1; grid-row: 2; min-width: 0; display: flex; flex-direction: column; background: #07111e; border-radius: 4px; border-color: #294054; }
+.page-overview .console-header { min-height: 37px; padding: 0 12px; background: #0b1a2a; }
+.page-overview .console-tabs button { padding: 10px 13px; font-size: 10px; }
+.page-overview .console-body { flex: 1; height: auto; min-height: 0; overflow: auto; }
+.page-overview .console-body .empty-state { padding: 13px; min-height: 0; }
+.page-overview .console-body .empty-icon { display: none; }
+.page-overview .console-body .empty-state h3 { font-size: 12px; margin: 0; }
+.page-overview .console-body .empty-state p { font-size: 11px; margin: 7px 0 0; }
+.page-overview .replay-controls { padding: 7px 13px; min-height: 30px; border-top: 1px solid #22384d; }
+.page-overview .conversation-row, .page-overview .runtime-row { padding: 9px 14px; min-height: 33px; font-size: 10px; }
+.page-overview .control-statusbar { font: 9px ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .3px; padding: 0 2px; min-height: 14px; }
+.page-overview .panel { border-radius: 4px; }
+
+/* Telemetry modules mirror the references' dense floating inspection cards. */
+.telemetry-rail { grid-column: 1; grid-row: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 8px; padding: 0 2px 0 0; scrollbar-width: thin; }
+.telemetry-heading { display: flex; align-items: center; gap: 5px; font: 8px ui-monospace, Consolas, monospace; letter-spacing: 1px; color: #9bb9cf; min-height: 17px; }
+.telemetry-heading > span { margin-left: auto; color: #6bdbcb; font-size: 7px; }
+.telemetry-module { border: 1px solid #28425c; border-radius: 3px; background: linear-gradient(150deg,#0b2334a6,#08121fcc); }
+.telemetry-module h3 { display: flex; align-items: center; gap: 6px; padding: 5px 8px; margin: 0; background: linear-gradient(90deg,#153155,#10263d); border-bottom: 1px solid #264460; color: #b5d6ee; font: 9px ui-monospace, Consolas, monospace; font-weight: 600; }
+.telemetry-corner { margin-left: auto; color: #65a8d5; }
+.telemetry-content { padding: 5px 8px; }
+.telemetry-value { font: 20px ui-monospace, Consolas, monospace; line-height: 1.1; color: #ddf4ff; margin: 0 0 4px; letter-spacing: -.6px; }
+.telemetry-value small { font-size: 9px; color: #8da9be; letter-spacing: 0; }
+.telemetry-module dl { display: grid; grid-template-columns: 1fr auto; gap: 3px; margin: 0; font: 9px ui-monospace, Consolas, monospace; line-height: 1.15; }
+.telemetry-module dt { color: #9eb6cb; }
+.telemetry-module dd { margin: 0; color: #d1e7f8; text-align: right; }
+.telemetry-module dd.telemetry-red { color: #ff9ab0; }.telemetry-module dd.telemetry-amber { color: #f4ce8c; }
+.agent-leds { display: grid; grid-template-columns: repeat(10,1fr); gap: 3px; margin-bottom: 7px; }
+.agent-led { padding: 0; height: 6px; background: #396c7a; border: 1px solid #7bc9c253; border-radius: 1px; }
+.agent-led.led-running { background: #65e4ce; box-shadow: 0 0 7px #60e6ca68; }.agent-led.led-completed { background: #65b9a5; }.agent-led.led-quarantined { background: #d4a65e; border-color: #ebbe79; }.agent-led.led-revoked { background: #6a354c; border-color: #a76078; }
+.task-strip { display: flex; gap: 3px; margin-top: 8px; min-height: 12px; align-items: end; flex-wrap: wrap; }.task-strip > span { color: #7e9ab3; font: 7px ui-monospace, Consolas, monospace; letter-spacing: .5px; }
+.task-tile { width: 9px; height: 12px; background: #283e59; }.task-running { background: #72cfff; height: 19px; }.task-completed { background: #56c4a9; }.task-failed, .task-cancelled { background: #bb6b85; }
+.telemetry-meter { height: 4px; background: #1a2d42; margin: 4px 0 6px; }.telemetry-meter > span { display: block; height: 100%; background: #a68cde; }
+.estimate-trace { width: 100%; height: 25px; margin-top: 4px; }.telemetry-no-samples { font: 7px ui-monospace, Consolas, monospace; color: #8da9c1; margin-top: 8px; }
+.telemetry-source { display: flex; align-items: flex-start; gap: 6px; color: #a1c7df; font: 8px ui-monospace, Consolas, monospace; padding: 5px; }.telemetry-source small { display: block; color: #8da5bb; font-size: 8px; margin-top: 5px; line-height: 1.5; }
+
+/* The live neural canvas remains React Flow: draggable and inspectable. */
+.neural-workspace.traffic-graph { display: flex; flex-direction: column; overflow: hidden; border-color: #26445e; background: #061321; }
+.neural-workspace .graph-toolbar { padding: 8px 12px; min-height: 36px; background: linear-gradient(90deg,#0d2439e6,#0c1626d9); }
+.neural-workspace .graph-toolbar .panel-title h2 { font-size: 11px; letter-spacing: .1px; }.neural-workspace .graph-toolbar .badge { font: 8px ui-monospace, Consolas, monospace; }
+.neural-workspace .graph-mode-row { gap: 0; background: #0a1725; min-height: 31px; }
+.neural-workspace .graph-mode-row button { padding: 9px 12px; font-size: 10px; }
+.neural-workspace .traffic-search { padding: 6px 12px; background: #071522; font-size: 9px; min-height: 28px; }
+.neural-workspace .traffic-search input { font-size: 9px; max-width: 90px; }
+.neural-workspace .graph-canvas { flex: 1; height: auto; min-height: 0; background: radial-gradient(ellipse at 50% 44%,#07364c77 0,#071c334f 33%,#040d1a 75%); isolation: isolate; }
+.neural-workspace .react-flow { position: absolute; inset: 0; width: 100%; height: 100%; background: transparent; --xy-background-color: transparent; --xy-background-color-default: transparent; }
+.neural-workspace .react-flow__edgelabel-renderer { z-index: 5; }
+.neural-grid-horizon { position: absolute; z-index: 0; inset: 0; pointer-events: none; background: linear-gradient(90deg,transparent 49.9%,#24647d0b 50%,transparent 50.1%), linear-gradient(transparent 49.9%,#24647d0b 50%,transparent 50.1%); background-size: 180px 140px; }
+.canvas-coordinate { position: absolute; font: 7px ui-monospace, Consolas, monospace; letter-spacing: 1.5px; color: #8bb3cb; opacity: .8; z-index: 5; pointer-events: none; }
+.coord-top { top: 13px; left: 14px; }.coord-bottom { bottom: 12px; left: 60px; }
+.neural-workspace .graph-legend { min-height: 30px; padding: 7px 12px; font-size: 8px; gap: 13px; background: #0a1828; border-top: 1px solid #243d54; }
+.traffic-channel-filter { margin-left: auto; }.traffic-channel-filter select { background: #0a1828; border: 0; padding: 0 13px 0 0; font: 8px ui-monospace, Consolas, monospace; color: #b2c9df; min-width: 65px; }
+.legend-dot.emerald { background: #63dfb9; }
+.neural-workspace .react-flow__node-actor { background: transparent; border: 0; border-radius: 5px; }
+.neural-workspace .agent-node.neural-node { width: 154px; min-width: 154px; height: 160px; padding: 2px 4px; display: flex; align-items: center; flex-direction: column; color: var(--neural-color); background: transparent; border: 1px solid transparent; border-radius: 9px; box-shadow: none; }
+.neural-node .neural-glyph { display: block; width: 112px; height: 96px; overflow: visible; filter: drop-shadow(0 0 5px color-mix(in srgb,var(--neural-color) 50%,transparent)); }
+.neural-node .neural-aura { opacity: .09; filter: blur(9px); }
+.neural-identity { height: 13px; display: flex; align-items: center; justify-content: space-between; align-self: stretch; padding: 0 10px; font: 8px ui-monospace, Consolas, monospace; opacity: .9; }
+.neural-running-label { font-size: 7px; letter-spacing: .7px; }.neural-index { letter-spacing: 1.4px; }
+.neural-name { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 4px 8px; color: #e0f0fc; background: #071422e6; border: 1px solid color-mix(in srgb,var(--neural-color) 45%,transparent); border-radius: 3px; box-shadow: 0 0 8px color-mix(in srgb,var(--neural-color) 9%,transparent); }
+.neural-name strong { font-size: 13px; font-weight: 650; white-space: nowrap; }.neural-name .state-indicator { width: 4px; height: 4px; min-width: 4px; box-shadow: none; }
+.neural-role { font: 7px ui-monospace, Consolas, monospace; text-transform: uppercase; color: #9ab8cb; letter-spacing: .55px; margin-top: 5px; white-space: nowrap; }
+.neural-state { font: 7px ui-monospace, Consolas, monospace; color: #9fb5c7; margin-top: 4px; letter-spacing: .6px; }
+.neural-workspace .neural-node:hover, .neural-workspace .neural-node.node-selected { border-color: color-mix(in srgb,var(--neural-color) 45%,transparent); background: color-mix(in srgb,var(--neural-color) 4%,transparent); }
+.neural-node.state-running .neural-glyph { filter: drop-shadow(0 0 10px var(--neural-color)); }.neural-node.state-running .neural-aura { animation: neural-active 1.3s ease-in-out infinite; }
+.neural-node.state-quarantined .neural-orbit { stroke-dasharray: 3 3; opacity: .9; stroke-width: 1.1; }.neural-node.state-quarantined .neural-state { color: #f2ce89; }.neural-node.state-quarantined .neural-glyph { opacity: .65; }.neural-node.state-revoked { filter: grayscale(1); opacity: .4; }
+.neural-workspace .react-flow__handle { background: #41647b; width: 3px; height: 3px; border: 0; opacity: .5; }
+.inspector-core { width: 154px; text-align: center; color: #6ae6e8; position: relative; padding-bottom: 7px; }
+.gateway-rings { position: relative; display: grid; place-items: center; height: 112px; width: 120px; margin: 0 auto; }
+.gateway-rings > svg:first-child { width: 120px; height: 110px; position: absolute; inset: 0; fill: #071d2bcc; stroke: #62dce6; stroke-width: .8; filter: drop-shadow(0 0 5px #5acfe241); }.gateway-rings > svg:last-child { position: relative; }
+.inspector-core > strong { display: block; font: 12px ui-monospace, Consolas, monospace; font-weight: 700; letter-spacing: 3px; }.inspector-core > span { display: block; font: 7px ui-monospace, Consolas, monospace; letter-spacing: 1.2px; color: #b4d4e2; margin-top: 4px; }
+.gateway-state { font: 6px ui-monospace, Consolas, monospace; letter-spacing: .7px; margin-top: 6px; color: #a4c0d1; }.core-pending { color: #f0c77c; }.core-pending .gateway-state { color: #f0c77c; }.core-pending .gateway-rings > svg:first-child { stroke: #f0c77c; }.core-blocked .gateway-state { color: #ff9bb3; }
+.blackboard-node { width: 154px; height: 45px; border: 1px solid #3b85775c; color: #81dfc4; background: #061a22f0; display: grid; grid-template-columns: 22px 1fr; gap: 2px 5px; padding: 8px 10px; border-radius: 3px; }
+.blackboard-node > svg { grid-row: 1 / 3; align-self: center; }.blackboard-node strong { font: 8px ui-monospace, Consolas, monospace; letter-spacing: 1px; }.blackboard-node span { color: #a4c0c8; font: 8px ui-monospace, Consolas, monospace; }
+.traffic-label { position: absolute; pointer-events: all; border: 1px solid #2c647668; border-radius: 3px; background: #071827ed; color: #a3e6ee; font: 8px ui-monospace, Consolas, monospace; padding: 3px 5px; cursor: pointer; white-space: nowrap; }
+.traffic-label:hover, .traffic-label:focus-visible { color: #fff; border-color: currentColor; z-index: 12; }.traffic-label.channel-delegation { color: #ccafff; border-color: #735c9e; }.traffic-label.channel-memory { color: #8ce2c1; border-color: #3d706b; }.traffic-label.channel-tool { color: #e9cd91; border-color: #74613d; }.traffic-label.traffic-denied, .traffic-label.channel-blocked { color: #ffaac0; border-color: #8b435d; background: #251322; }
+.directional-particle { filter: drop-shadow(0 0 3px currentColor); }.gateway-stop { filter: drop-shadow(0 0 3px #ff537377); }
+.neural-workspace .react-flow__minimap { width: 100px; height: 68px; border: 1px solid #25435b; background: #071321; opacity: .8; }.neural-workspace .react-flow__controls { bottom: 10px; }
+.neural-workspace.graph-expanded { position: fixed; inset: 12px; z-index: 120; width: auto !important; height: auto !important; background: #030d19; box-shadow: 0 0 0 30px #020712df; }
+@keyframes neural-active { 50% { opacity: .18; } }
+
+@media (min-width: 1001px) {
+  .page-overview .sidebar { width: 60px; }.page-overview .workspace-main { width: calc(100% - 60px); margin-left: 60px; }
+  .page-overview .brand { padding: 18px 17px; justify-content: center; }.page-overview .brand > span:last-child, .page-overview .workspace-selector, .page-overview .nav-group-label, .page-overview .sidebar-bottom { display: none; }
+  .page-overview .sidebar nav { padding-top: 8px; }.page-overview .nav-group { margin-bottom: 20px; }
+  .page-overview .nav-item { width: 40px; height: 36px; margin: 4px 10px; padding: 10px; justify-content: center; border-radius: 4px; }.page-overview .nav-item > span { display: none; }.page-overview .nav-item > svg { flex-shrink: 0; }
+}
+@media (min-width: 1800px) {
+  .page-overview .control-room-panels.resizable { grid-template-columns: 190px minmax(0,1fr) 4px var(--inspector-width,310px); }.telemetry-module h3 { font-size: 11px; padding: 8px 10px; }.telemetry-content { padding: 10px; }.telemetry-module dl { font-size: 10px; gap: 7px; }
+}
+@media (max-width: 1200px) and (min-width: 1001px) {
+  .page-overview .control-room-panels.resizable { grid-template-columns: 145px minmax(0,1fr) 4px min(var(--inspector-width),260px); gap: 7px; }.page-overview .context-content { padding: 12px; }.page-overview .context-content > h3 { font-size: 16px; }.telemetry-module dl { font-size: 8px; }.neural-workspace .graph-mode-row button { padding: 8px; font-size: 9px; }
+}
+@media (max-width: 1000px) {
+  .page-overview .control-room-panels.resizable { height: auto; grid-template-columns: 148px minmax(0,1fr); grid-template-rows: 600px auto auto; }.page-overview .context-inspector { grid-column: 1 / -1; grid-row: 3; max-height: 450px; }.page-overview .context-inspector .context-content { flex: 1; }.page-overview .event-console { grid-column: 1 / -1; grid-row: 2; height: 220px; }.page-overview .resize-handle { display: none; }.page-overview .mission-selector select { max-width: 230px; }.page-overview .mission-live-status { margin-left: auto; }.page-overview .page-heading .title-row .badge { display: none; }.page-overview .control-statusbar { flex-wrap: wrap; gap: 8px; line-height: 1.8; }.page-overview .graph-legend { flex-wrap: wrap; }.page-overview .traffic-search > span { font-size: 8px; }
+}
+@media (max-width: 760px) {
+  .page-overview .main-content { padding: 12px 10px; }.page-overview .topbar { padding: 0 10px; height: 46px; }.page-overview .control-brand { font-size: 9px; letter-spacing: 1px; }.page-overview .page-heading { flex-direction: column; align-items: flex-start; gap: 8px; }.page-overview .page-heading h1 { font-size: 19px; }.page-overview .heading-actions { width: auto; }.page-overview .mission-control-bar { flex-wrap: wrap; gap: 9px; }.page-overview .mission-selector { width: calc(100% - 10px); }.page-overview .mission-selector select { max-width: 260px; }.page-overview .mission-live-status { margin: 0 auto 0 0; font-size: 9px; }.page-overview .mission-control-buttons { margin-left: auto; }.page-overview .control-room-panels.resizable { display: flex; flex-direction: column; gap: 10px; }.page-overview .control-primary { order: 0; height: 600px; min-height: 600px; }.page-overview .telemetry-rail { order: 1; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); overflow: visible; padding: 0; gap: 8px; }.telemetry-heading { grid-column: 1 / -1; }.telemetry-source { grid-column: 1 / -1; }.telemetry-module dl { font-size: 10px; }.page-overview .event-console { order: 2; min-height: 240px; height: 240px; }.page-overview .context-inspector { order: 3; max-height: none; }.page-overview .console-header { padding: 0 4px; }.page-overview .console-tabs button { padding: 10px 8px; font-size: 9px; gap: 3px; }.page-overview .console-tabs button > svg { width: 12px; }.page-overview .console-origin { display: none; }.page-overview .conversation-row { grid-template-columns: 52px 1fr auto; gap: 6px; }.page-overview .conversation-text { grid-column: 1 / -1; white-space: normal; }.page-overview .conversation-row > strong { font-size: 10px; }.neural-workspace .graph-toolbar { padding: 8px; }.neural-workspace .graph-toolbar .panel-title h2 { font-size: 10px; }.neural-workspace .graph-mode-row button { padding: 8px; font-size: 9px; }.neural-workspace .traffic-search { flex-wrap: wrap; gap: 5px; }.neural-workspace .graph-legend { font-size: 8px; gap: 9px; }.neural-workspace .react-flow__minimap { display: none; }.neural-workspace.graph-expanded { inset: 5px; min-height: 0 !important; }.page-overview .control-statusbar > span { flex-wrap: wrap; }.page-overview .sidebar-open { width: 238px; }.page-overview .sidebar .brand { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .neural-node.state-running .neural-aura { animation: none; }.traffic-particles { display: none; }.neural-workspace * { scroll-behavior: auto; }
+}

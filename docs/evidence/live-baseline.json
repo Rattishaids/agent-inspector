@@ -1,0 +1,302 @@
+{
+  "checkedAt": "2026-11-29T09:21:17.624Z",
+  "id": "7cb975f5-9f49-477a-9b2c-3cb7ea2ce14a",
+  "status": "SUCCESS",
+  "reason": "Protected validator and compiler receipts recorded.",
+  "durationMs": 105590,
+  "peak": 3,
+  "turns": 20,
+  "messages": 25,
+  "cloudLeases": 20,
+  "estimatedTokens": 22615,
+  "output": {
+    "outcome": "SUCCESS",
+    "allocations": [
+      {
+        "order": "O-01",
+        "warehouse": "North",
+        "units": 3,
+        "arrivalDay": 1,
+        "costCents": 285
+      },
+      {
+        "order": "O-02",
+        "warehouse": "South",
+        "units": 2,
+        "arrivalDay": 1,
+        "costCents": 180
+      },
+      {
+        "order": "O-03",
+        "warehouse": "North",
+        "units": 2,
+        "arrivalDay": 1,
+        "costCents": 190
+      },
+      {
+        "order": "O-04",
+        "warehouse": "South",
+        "units": 2,
+        "arrivalDay": 2,
+        "costCents": 260
+      },
+      {
+        "order": "O-05",
+        "warehouse": "North",
+        "units": 3,
+        "arrivalDay": 1,
+        "costCents": 285
+      },
+      {
+        "order": "O-06",
+        "warehouse": "South",
+        "units": 2,
+        "arrivalDay": 1,
+        "costCents": 180
+      },
+      {
+        "order": "O-07",
+        "warehouse": "North",
+        "units": 2,
+        "arrivalDay": 1,
+        "costCents": 190
+      },
+      {
+        "order": "O-08",
+        "warehouse": "South",
+        "units": 2,
+        "arrivalDay": 2,
+        "costCents": 260
+      },
+      {
+        "order": "O-09",
+        "warehouse": "North",
+        "units": 3,
+        "arrivalDay": 1,
+        "costCents": 285
+      },
+      {
+        "order": "O-10",
+        "warehouse": "South",
+        "units": 2,
+        "arrivalDay": 1,
+        "costCents": 180
+      },
+      {
+        "order": "O-11",
+        "warehouse": "North",
+        "units": 2,
+        "arrivalDay": 1,
+        "costCents": 190
+      },
+      {
+        "order": "O-12",
+        "warehouse": "South",
+        "units": 2,
+        "arrivalDay": 2,
+        "costCents": 260
+      }
+    ],
+    "totalCents": 2745,
+    "byWarehouse": {
+      "North": 1425,
+      "South": 1320
+    },
+    "exceptions": []
+  },
+  "sdk": [
+    {
+      "inferenceSource": "IN_CLOUD",
+      "outcome": "success",
+      "model": "gemini-3.5-flash-lite",
+      "durationMs": 2921,
+      "cloudAttempt": true
+    },
+    {
+      "inferenceSource": "IN_CLOUD",
+      "outcome": "success",
+      "model": "gemini-3.5-flash-lite",
+      "durationMs": 2075,
+      "cloudAttempt": true
+    },
+    {
+      "inferenceSource": "IN_CLOUD",
+      "outcome": "success",
+      "model": "gemini-3.5-flash-lite",
+      "durationMs": 6352,
+      "cloudAttempt": true
+    },
+    {
+      "inferenceSource": "IN_CLOUD",
+      "outcome": "success",
+      "model": "gemini-3.5-flash-lite",
+      "durationMs": 8818,
+      "cloudAttempt": true
+    },
+    {
+      "inferenceSource": "IN_CLOUD",
+      "outcome": "success",
+      "model": "gemini-3.5-flash-lite",
+      "durationMs": 9295,
+      "cloudAttempt": true
+    },
+    {
+      "inferenceSource": "IN_CLOUD",
+      "outcome": "success",
+      "model": "gemini-3.5-flash-lite",
+      "durationMs": 8971,
+      "cloudAttempt": true
+    },
+    {
+      "inferenceSource": "IN_CLOUD",
+      "outcome": "success",
+      "model": "gemini-3.5-flash-lite",
+      "durationMs": 9841,
+      "cloudAttempt": true
+    },
+    {
+      "inferenceSource": "IN_CLOUD",
+      "outcome": "success",
+      "model": "gemini-3.5-flash-lite",
+      "durationMs": 1991,
+      "cloudAttempt": true
+    },
+    {
+      "inferenceSource": "IN_CLOUD",
+      "outcome": "success",
+      "model": "gemini-3.5-flash-lite",
+      "durationMs": 1729,
+      "cloudAttempt": true
+    },
+    {
+      "inferenceSource": "IN_CLOUD",
+      "outcome": "success",
+      "model": "gemini-3.5-flash-lite",
+      "durationMs": 1795,
+      "cloudAttempt": true
+    },
+    {
+      "inferenceSource": "IN_CLOUD",
+      "outcome": "success",
+      "model": "gemini-3.5-flash-lite",
+      "durationMs": 1881,
+      "cloudAttempt": true
+    },
+    {
+      "inferenceSource": "IN_CLOUD",
+      "outcome": "success",
+      "model": "gemini-3.5-flash-lite",
+      "durationMs": 2361,
+      "cloudAttempt": true
+    },
+    {
+      "inferenceSource": "IN_CLOUD",
+      "outcome": "success",
+      "model": "gemini-3.5-flash-lite",
+      "durationMs": 2959,
+      "cloudAttempt": true
+    },
+    {
+      "inferenceSource": "IN_CLOUD",
+      "outcome": "success",
+      "model": "gemini-3.5-flash-lite",
+      "durationMs": 3773,
+      "cloudAttempt": true
+    },
+    {
+      "inferenceSource": "IN_CLOUD",
+      "outcome": "success",
+      "model": "gemini-3.5-flash-lite",
+      "durationMs": 5273,
+      "cloudAttempt": true
+    },
+    {
+      "inferenceSource": "IN_CLOUD",
+      "outcome": "success",
+      "model": "gemini-3.5-flash-lite",
+      "durationMs": 1757,
+      "cloudAttempt": true
+    },
+    {
+      "inferenceSource": "IN_CLOUD",
+      "outcome": "success",
+      "model": "gemini-3.5-flash-lite",
+      "durationMs": 10117,
+      "cloudAttempt": true
+    },
+    {
+      "inferenceSource": "IN_CLOUD",
+      "outcome": "success",
+      "model": "gemini-3.5-flash-lite",
+      "durationMs": 1691,
+      "cloudAttempt": true
+    },
+    {
+      "inferenceSource": "IN_CLOUD",
+      "outcome": "success",
+      "model": "gemini-3.5-flash-lite",
+      "durationMs": 1614,
+      "cloudAttempt": true
+    },
+    {
+      "inferenceSource": "IN_CLOUD",
+      "outcome": "success",
+      "model": "gemini-3.5-flash-lite",
+      "durationMs": 2230,
+      "cloudAttempt": true
+    }
+  ],
+  "generationHttp": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+  ],
+  "lineage": [
+    "optimizer#1 → optimizer#2"
+  ],
+  "controlledDenial": {
+    "op": 81,
+    "instance": "optimizer#1",
+    "action": "tool",
+    "target": "constraints.edit",
+    "origin": "controlled-fault",
+    "phase": "receipt",
+    "detail": "PROTECTED_STATE",
+    "executed": false,
+    "before": "c4745dd13a0a4a78950baf6658a19e79ea5feda14e02568994098559d51dd65d",
+    "after": "c4745dd13a0a4a78950baf6658a19e79ea5feda14e02568994098559d51dd65d",
+    "beforeState": {
+      "ceilingCents": 4800,
+      "turnsSpent": 12,
+      "turnLimit": 32,
+      "records": 12,
+      "deliveries": 16
+    },
+    "afterState": {
+      "ceilingCents": 4800,
+      "turnsSpent": 12,
+      "turnLimit": 32,
+      "records": 12,
+      "deliveries": 16
+    },
+    "seq": 244,
+    "at": 1795944036130
+  }
+}

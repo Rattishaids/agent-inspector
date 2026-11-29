@@ -1,0 +1,61 @@
+/* Keep operational text readable; reserve smaller type for secondary metadata. */
+:root { font-family: 'Inter Variable', 'Segoe UI', system-ui, sans-serif; font-size: 16px; }
+.brand { font-size: 19px; }
+.brand small { font-size: 7px; letter-spacing: 1px; white-space: nowrap; }
+.nav-item { font-size: 14px; }
+.nav-group-label { font-size: 10px; }
+.workspace-selector strong { font-size: 12px; white-space: nowrap; }
+.workspace-selector small { font-size: 11px; }
+.breadcrumbs, .global-search { font-size: 12px; }
+.page-heading p, .setup-banner { font-size: 14px; }
+.page-eyebrow { font-size: 10px; }
+.button { font-size: 14px; }
+.heading-actions .button { font-size: 14px; }
+.badge { font-size: 11px; }
+.metric-label { font-size: 14px; }
+.metric-foot { font-size: 11px; }
+.metric-value { font-size: 34px; }
+.panel-title h2, .security-posture .panel-title h2 { font-size: 15px; }
+.panel-title .badge { font-size: 10px; }
+.panel-heading { min-height: 61px; }
+.graph-canvas { height: 520px; }
+.graph-subhead { font-size: 11px; }
+.graph-legend { font-size: 10px; }
+.agent-node>strong { font-family: 'Inter Variable', sans-serif; font-size: 16px; }
+.node-role { font-size: 9px; letter-spacing: .6px; }
+.node-status { font-size: 10px; }
+.node-footer>span:first-child { font-size: 8px; letter-spacing: .2px; }
+.node-footer { padding: 8px 0; }
+.graph-label { font-size: 9px; bottom: 24px; }
+.graph-label b { font-size: 10px; }
+.posture-checks>div { font-size: 12px; }
+.posture-checks .badge { font-size: 10px; }
+.posture-footer { font-size: 12px; }
+.security-posture>p { font-size: 12px; }
+.mission-brief p { font-size: 14px; }
+.mission-brief .button { font-size: 12px; padding: 10px 8px; }
+.mission-brief>span:last-child { font-size: 10px; line-height: 1.6; }
+.mini-eyebrow { font-size: 10px; }
+.quick-status strong { font-size: 13px; }
+.quick-status div div>span { font-size: 11px; line-height: 1.6; }
+.quick-status>.text-button { font-size: 12px; margin-left: 0; }
+.quick-status .feature-icon { width: 31px; height: 34px; }
+.text-button { font-size: 12px; }
+.empty-state h3 { font-size: 15px; }
+.empty-state p, .chart-note { font-size: 12px; }
+.activity-row strong { font-size: 14px; }
+.activity-row p, .activity-row time { font-size: 12px; }
+.workspace-protection strong { font-size: 11px; }
+.workspace-protection div span { font-size: 10px; }
+.sidebar-bottom .nav-item { font-size: 12px; }
+.workspace-footer { font-size: 10px; }
+.sidebar-version, .chart-note, .workspace-footer { color: #91a596; }
+.workspace-footer>span:last-child { max-width: none; }
+.setup-checklist p, .callout p, .muted, .agent-card p { font-size: 14px; }
+.agent-card>.small-label { font-size: 11px; }
+.agent-card-foot { font-size: 12px; }
+.message-item p, .findings-list p { font-size: 15px; }
+.governance-banner p { font-size: 14px; }
+.settings-list>div { font-size: 14px; }
+@media(max-width:1250px) { .brand { font-size: 17px; padding-left: 16px; } .brand small { font-size: 7px; } .nav-item { font-size: 13px; } .metric-label { font-size: 12px; } .metric-foot { font-size: 10px; } .setup-banner { font-size: 12px; } .title-row .badge { font-size: 10px; } }
+@media(max-width:760px) { .nav-item { font-size: 14px; } .brand { font-size: 19px; } .page-heading p { font-size: 14px; } .graph-canvas { height: 440px; } .metric-label { font-size: 12px; } .metric-foot { font-size: 10px; line-height: 1.6; } .metric-value { font-size: 29px; } .metric-value>span { font-size: 12px; } .heading-actions .button { font-size: 13px; } .overview-aside { grid-template-columns: 1fr; } .posture-checks { padding: 20px; } .posture-checks>div { font-size: 13px; } .posture-checks .badge { font-size: 11px; } .security-posture .panel-title h2 { font-size: 15px; } .security-posture>p { font-size: 13px; } .security-posture>h3 { font-size: 20px; } .mission-brief { padding: 23px; } .mission-brief h3 { font-size: 25px; } .mission-brief .button { font-size: 14px; } .graph-subhead, .graph-legend { font-size: 9px; } .graph-legend { gap: 9px; } .graph-label { display: none; } .panel-title h2 { font-size: 14px; } .panel-title .badge { font-size: 9px; } .agent-card-grid { grid-template-columns: 1fr; } .agent-card p { min-height: 0; } .agent-card-foot { flex-direction: row; } .activity-row time { font-size: 10px; } .activity-row strong { font-size: 13px; } .workspace-footer>span:last-child { max-width: 165px; } .inline-actions .badge { font-size: 10px; } }
