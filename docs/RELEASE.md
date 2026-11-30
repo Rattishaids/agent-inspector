@@ -2,6 +2,8 @@
 
 ## Judging access
 
+The final public access verification is tagged `v2.0.3-competition`. Classic Hosting version `c49c89e1883ddcf8` serves the accepted judging application. Version `18cb0e4a19250b04` remains finalized for rollback. This release updates the public entry instructions and records the attestation diagnosis. [Public access verification](PUBLIC_DEMO.md)
+
 Public release `v2.0.2-competition` serves the guest entry on classic Hosting version `18cb0e4a19250b04`. Previous version `62557db145a12d28` remains finalized for rollback. [Production verification receipt](evidence/judging-guest-release.json)
 
 The judging site opens with Firebase Anonymous Authentication. Select **Continue as Guest** to enter without providing an email address. The complete offline replay and full loopback experiment retain independent entry points. See the provider setup, test coverage, provider status and rollback checkpoint in the [judging access guide](ACCESS.md).

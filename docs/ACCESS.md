@@ -50,6 +50,8 @@ The independent Inspector authorizes operations in the local Node process. The h
 
 ## Authentication release verification
 
+See the [final public access verification](PUBLIC_DEMO.md) for current Hosting checks and the reCAPTCHA risk diagnostic. The original guest release observations below remain preserved.
+
 The release suite passed 145 Vitest cases, 33 Playwright cases in Chrome and three production builds. The npm dependency audit reported zero known vulnerabilities at the time of the check. Public assets and sanitized Git history are separately scanned before promotion.
 
 - Chrome started signed out on the deployed Hosting origin. Firebase returned HTTP 200 for anonymous signup and session lookup. The verified guest had no email or linked identity provider. Refresh retained the session, both recorded labs opened, and sign-out returned the browser to the entry screen. The two loopback service paths returned HTTP 404 on Hosting. [Sanitized production verification](evidence/judging-guest-release.json)

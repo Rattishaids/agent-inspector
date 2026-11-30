@@ -2,17 +2,28 @@
 
 # AGENT INSPECTOR
 
+[![LIVE DEMO — Open Agent Inspector](https://img.shields.io/badge/LIVE_DEMO-Open_Agent_Inspector-58d6c5?style=for-the-badge)](https://agent-inspector-4951d.web.app/)
+
+[Live Demo · agent-inspector-4951d.web.app](https://agent-inspector-4951d.web.app/)
+
 **Intelligence. Under control.**
 
 Independent behavioural intelligence, runtime security and recovery infrastructure for autonomous AI teams. Follow one recorded mission in which ten workers planned fulfilment, an optimizer tried to change the shipping ceiling, and the team completed the plan after the Inspector replaced that instance.
 
-[Open the live application](https://agent-inspector-4951d.web.app/) · [Read the mission](#the-recorded-mission) · [Local setup](docs/ACCESS.md) · [Competition release](https://github.com/Rattishaids/agent-inspector/tree/v2.0.2-competition) · [Screenshot gallery](docs/screenshots/README.md)
+[Open the live application](https://agent-inspector-4951d.web.app/) · [Read the mission](#the-recorded-mission) · [Local setup](docs/ACCESS.md) · [Competition release](https://github.com/Rattishaids/agent-inspector/tree/v2.0.3-competition) · [Screenshot gallery](docs/screenshots/README.md)
 
 ![Apache License 2.0](https://img.shields.io/badge/license-Apache_2.0-497d79) ![Firebase AI Logic](https://img.shields.io/badge/AI-Firebase_AI_Logic-66579a) ![React and TypeScript](https://img.shields.io/badge/UI-React_%C2%B7_TypeScript-336475) ![Node.js local service](https://img.shields.io/badge/Inspector-Node.js-3c6251)
 
 ![Judging entry with anonymous guest access and separate worker and Inspector planes](docs/screenshots/access-1600.webp)
 
 *Choose **Continue as Guest** to enter without an email address or account setup. The public evidence and this guide can be read without an account.*
+
+1. [Open the live application](https://agent-inspector-4951d.web.app/).
+2. Select **Continue as Guest**.
+3. Open the Guided Demo through **Watch Agent Inspector in action**, then **Present full network**.
+4. Explore the verified hybrid mission, Inspector intervention and successful recovery using the recorded mission steps.
+
+Firebase Hosting serves the public demonstration independently of the developer’s computer. Guest access, the flagship recording, the Emergent Intelligence Lab and the browser planning sandbox run from the public website. Recorded demonstrations remain available when live inference cannot obtain attestation, a compatible local model or provider quota. [Public access and App Check verification](docs/PUBLIC_DEMO.md)
 
 ## The recorded mission
 

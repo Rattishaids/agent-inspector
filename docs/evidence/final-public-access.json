@@ -1,0 +1,89 @@
+{
+  "scope": "production",
+  "signups": [
+    200
+  ],
+  "lookups": [
+    200,
+    200,
+    200,
+    200
+  ],
+  "attestations": [
+    403,
+    403,
+    403,
+    403
+  ],
+  "anonymousLookupWithoutEmail": true,
+  "inferenceRequests": 0,
+  "loopbackRequests": 0,
+  "emergentRefresh": true,
+  "journalEvents": 476,
+  "sdkReceipts": 21,
+  "a11yViolations": 0,
+  "refresh": true,
+  "signOut": true,
+  "release": "v2.0.3-competition",
+  "date": "2026-11-30",
+  "origin": "https://agent-inspector-4951d.web.app/",
+  "aboutWebsite": "https://agent-inspector-4951d.web.app/",
+  "mobile": {
+    "freshContext": true,
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "guestFromDirectLabLink": true,
+    "labRefresh": true,
+    "directRecordedMission": true,
+    "validatedOrders": 12,
+    "loopbackRequests": 0,
+    "debugProvider": false
+  },
+  "project": {
+    "project": "agent-inspector-4951d",
+    "billingEnabled": false,
+    "appCheck": "Not exposed by the App Check service API",
+    "appCheckServiceHttp": 400,
+    "registeredProductionSiteKeyMatches": true,
+    "hostingVersion": "c49c89e1883ddcf8",
+    "previousHostingVersion": "18cb0e4a19250b04",
+    "previousHostingStatus": "FINALIZED",
+    "verified": true
+  },
+  "appCheck": {
+    "exchange": [
+      {
+        "http": 403,
+        "code": "PERMISSION_DENIED",
+        "message": "App attestation failed.",
+        "limitedUse": false
+      }
+    ],
+    "registeredEnterpriseKeyMatches": true,
+    "allowedDomains": [
+      "agent-inspector-4951d.web.app"
+    ],
+    "minimumValidScore": 0.5,
+    "separateRecaptchaDiagnostic": {
+      "http": 200,
+      "valid": true,
+      "invalidReason": "INVALID_REASON_UNSPECIFIED",
+      "hostname": "agent-inspector-4951d.web.app",
+      "action": "fire_app_check",
+      "score": 0.3,
+      "reasons": []
+    },
+    "limitedUseSdkConfigured": true,
+    "newSuccessfulLimitedUseExchange": false,
+    "liveModelRequested": false,
+    "enforcementSettingsChanged": false
+  },
+  "tests": {
+    "unitRerun": 145,
+    "acceptedChromeRegression": 33,
+    "judgingBuild": "passed"
+  },
+  "journalSha256": "26b04f55e43f1aaf73ada144f3dc483bd867021fcc2dd4dfb8616187ac8f1133"
+}
