@@ -2,6 +2,10 @@
 
 ## Judging access
 
+Public release `v2.0.2-competition` serves the guest entry on classic Hosting version `18cb0e4a19250b04`. Previous version `62557db145a12d28` remains finalized for rollback. [Production verification receipt](evidence/judging-guest-release.json)
+
+The judging site opens with Firebase Anonymous Authentication. Select **Continue as Guest** to enter without providing an email address. The complete offline replay and full loopback experiment retain independent entry points. See the provider setup, test coverage, provider status and rollback checkpoint in the [judging access guide](ACCESS.md).
+
 The `verified-hybrid-b0a3c25` tag preserves the accepted live hybrid baseline. The competition release uses its complete 476-event journal and 21 SDK receipts. Select **Present full network**, then step through the plain-English denial, on-device assessment, blast radius, restoration and verified allocation. Open **Technical receipt and state digests** to inspect operation #81. Switch between **Structured** and **Radial** layouts using the same mission evidence. [Hybrid receipt](evidence/dedicated-hybrid.json) · [Public app](https://agent-inspector-4951d.web.app/) · [Public source](https://github.com/Rattishaids/agent-inspector)
 
 Build a portable static version with Node.js 24 or newer and npm.
@@ -67,6 +71,6 @@ The checked-in sanitized replay rebuilds without the workstation-only inputs. Br
 
 Local browser profiles, credentials, raw journals, screenshots and builds are ignored. The checked-in replay contains bounded synthetic mission fields, resource measurements and digests. No browser capture file or raw provider payload is included. The local Git checkpoint retains normal local authorship metadata. Apache License 2.0 applies to the project code. Third-party packages retain their original licenses.
 
-Run `node scripts/verify-hybrid-release.mjs --competition` for a signed-out browser check of the judging build with the deployed security headers and no inference. Use `--deployed` to check the live origin. Add `--live --cloud-only` only for an explicitly planned public assessment check under the existing request limits.
+Run `node scripts/verify-hybrid-release.mjs --competition` for a signed-out entry check. Add `--guest` for real anonymous authentication and verification of the recorded mission. Use `--deployed` on a site serving the authentication release. These checks leave model generation idle.
 
 The public Git history uses GitHub noreply metadata. The processor console and incident explanations ship as `v2.0.1-competition`, based on the approved local checkpoint `176754d`. The original competition tag `v2.0.0-competition` and the local hybrid checkpoints remain available. [Architecture](ARCHITECTURE.md) · [Devpost text](SUBMISSION.md) · [Video narration and storyboard](DEMO.md)

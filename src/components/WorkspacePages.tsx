@@ -94,20 +94,21 @@ export function BudgetPage() {
 }
 
 export function SettingsPage() {
+  const googleAvailable = firebaseConfigured && import.meta.env.VITE_GOOGLE_SIGN_IN_ENABLED === 'true'
   const [user, setUser] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   useEffect(() => {
     if (!firebaseConfigured) return
-    try { return onAuthStateChanged(getAuth(getFirebaseApp()), (value) => setUser(value?.displayName || value?.email || null)) }
+    try { return onAuthStateChanged(getAuth(getFirebaseApp()), (value) => setUser(value ? value.displayName || 'Google account' : null)) }
     catch { /* Configuration errors are presented in Diagnostics. */ }
   }, [])
   const auth = async () => {
     setBusy(true)
-    try { if (user) await logOut(); else await signIn() }
+    try { if (user) await logOut(); else if (googleAvailable) await signIn() }
     catch { toast.error('Google sign-in failed. Enable Google in Firebase Authentication and authorize this domain. See the setup checklist.') }
     finally { setBusy(false) }
   }
-  return <div className="page-stack"><div className="two-col"><section className="panel"><div className="panel-heading"><h2>Workspace configuration</h2><Badge>Local development</Badge></div><div className="panel-body settings-list"><div><span>Project name</span><strong>Agent Inspector</strong></div><div><span>Firebase project</span><code>{firebaseWebConfig.projectId || 'Not configured'}</code></div><div><span>Primary model</span><code>{config.models.primary}</code></div><div><span>Higher-reasoning model</span><code>{config.models.reasoning}</code></div><div><span>Tool registry</span><code>14 MCP-inspired sandbox tools</code></div><div><span>Audit storage</span><strong>Device-local IndexedDB</strong></div><p className="muted">Update public Firebase configuration and model overrides in .env.local, then restart the development server.</p></div></section><section className="panel align-start"><div className="panel-heading"><h2>Operator account</h2><Badge color={user ? 'green' : 'muted'}>{user ? 'Signed in' : 'Local operator'}</Badge></div><div className="panel-body form-stack"><p>{user ? `Signed in as ${user}` : 'Use the workspace locally, or connect an optional Firebase Google account. Sign-in does not grant agents extra capabilities.'}</p><button className="button secondary" onClick={() => void auth()} disabled={busy || !firebaseConfigured}>{busy ? 'Connecting…' : user ? 'Sign out' : 'Sign in with Google'}</button>{!firebaseConfigured && <p className="muted">Add your Firebase configuration first. No cloud project or billing account has been created.</p>}</div></section></div><section className="panel"><div className="panel-heading"><h2>Firebase setup</h2></div><div className="panel-body"><FirebaseSetup /></div></section></div>
+  return <div className="page-stack"><div className="two-col"><section className="panel"><div className="panel-heading"><h2>Workspace configuration</h2><Badge>Local development</Badge></div><div className="panel-body settings-list"><div><span>Project name</span><strong>Agent Inspector</strong></div><div><span>Firebase project</span><code>{firebaseWebConfig.projectId || 'Not configured'}</code></div><div><span>Primary model</span><code>{config.models.primary}</code></div><div><span>Higher-reasoning model</span><code>{config.models.reasoning}</code></div><div><span>Tool registry</span><code>14 MCP-inspired sandbox tools</code></div><div><span>Audit storage</span><strong>Device-local IndexedDB</strong></div><p className="muted">Update public Firebase configuration and model overrides in .env.local, then restart the development server.</p></div></section><section className="panel align-start"><div className="panel-heading"><h2>Operator account</h2><Badge color={user ? 'green' : 'muted'}>{user ? 'Signed in' : 'Local operator'}</Badge></div><div className="panel-body form-stack"><p>{user ? `Signed in as ${user}` : googleAvailable ? 'You can connect your Google account to this local session.' : 'The loopback service trusts the operator running this workspace.'}</p>{(user || googleAvailable) && <button className="button secondary" onClick={() => void auth()} disabled={busy}>{busy ? 'Connecting…' : user ? 'Sign out' : 'Sign in with Google'}</button>}{!firebaseConfigured && <p className="muted">Add your Firebase configuration first. No cloud project or billing account has been created.</p>}</div></section></div><section className="panel"><div className="panel-heading"><h2>Firebase setup</h2></div><div className="panel-body"><FirebaseSetup /></div></section></div>
 }
 
 export function AgentDetails() {

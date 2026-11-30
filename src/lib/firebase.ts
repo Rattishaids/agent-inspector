@@ -3,7 +3,8 @@ import { getLimitedUseToken, initializeAppCheck, ReCaptchaEnterpriseProvider } f
 import type { AppCheck } from 'firebase/app-check'
 import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode, InferenceSource as SDKSource, Schema } from 'firebase/ai'
 import type { GenerativeModel } from 'firebase/ai'
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth'
+import { getAuth, signOut } from 'firebase/auth'
+import { googleSignIn } from '../auth/session'
 import { config, firebaseConfigured, firebaseWebConfig } from '../config'
 import type { InferenceSource, RequestMode } from '../types'
 import { findingSchema } from '../runtime/security'
@@ -227,5 +228,5 @@ export async function requestInference(options: InferenceRequest) {
   } finally { settle?.() }
 }
 
-export const signIn = () => signInWithPopup(getAuth(getFirebaseApp()), new GoogleAuthProvider())
+export const signIn = () => googleSignIn(getAuth(getFirebaseApp()))
 export const logOut = () => signOut(getAuth(getFirebaseApp()))

@@ -1,0 +1,65 @@
+{
+  "release": "v2.0.2-competition",
+  "date": "2026-11-30",
+  "origin": "https://agent-inspector-4951d.web.app",
+  "scope": "production",
+  "signups": [
+    200
+  ],
+  "lookups": [
+    200,
+    200,
+    200
+  ],
+  "attestations": [
+    403,
+    403,
+    403
+  ],
+  "anonymousLookupWithoutEmail": true,
+  "inferenceRequests": 0,
+  "journalEvents": 476,
+  "sdkReceipts": 21,
+  "a11yViolations": 0,
+  "refresh": true,
+  "signOut": true,
+  "guestEntry": "Verified with installed Chrome starting signed out. No email input or Google account required.",
+  "google": "Disabled and hidden. Owner approval and provider setup required for future activation.",
+  "viewports": [
+    [
+      1600,
+      1000
+    ],
+    [
+      1366,
+      768
+    ],
+    [
+      390,
+      844
+    ]
+  ],
+  "a11yScope": "Signed-out entry; automated WCAG A/AA axe checks.",
+  "checks": [
+    "protected state hashes match",
+    "operation 81 recorded ON_DEVICE",
+    "optimizer#1 to optimizer#2",
+    "12 orders at USD 27.45",
+    "local service endpoints returned 404"
+  ],
+  "project": {
+    "billingEnabled": false,
+    "registeredEnterpriseKeyMatches": true,
+    "aiServiceEnforcementQuery": "Not exposed by the App Check service API",
+    "hostingVersion": "18cb0e4a19250b04",
+    "rollbackVersion": "62557db145a12d28",
+    "rollbackStatus": "FINALIZED"
+  },
+  "journalSha256": "26b04f55e43f1aaf73ada144f3dc483bd867021fcc2dd4dfb8616187ac8f1133",
+  "regression": {
+    "vitest": 145,
+    "chrome": 33,
+    "productionBuilds": 3,
+    "dependencyAuditFindings": 0
+  }
+}

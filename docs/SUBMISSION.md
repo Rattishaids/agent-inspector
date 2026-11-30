@@ -6,6 +6,8 @@
 
 **Website** [Firebase Hosting](https://agent-inspector-4951d.web.app/)
 
+Judges can choose **Continue as Guest** to enter with Firebase Anonymous Authentication. The public mission guide and screenshot gallery are also available directly from GitHub. [Mission guide](FULFILMENT_EXPERIMENT.md) · [Screenshot gallery](screenshots/README.md)
+
 **Source** [Public Apache 2.0 repository](https://github.com/Rattishaids/agent-inspector)
 
 **Video** Upload the updated 2:50 processor-console MP4 publicly to YouTube and paste its watch URL.

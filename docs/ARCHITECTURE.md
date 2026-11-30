@@ -40,6 +40,8 @@ The optional advisory assessment handles bounded denial evidence and controlled 
 
 ## Release boundary
 
+The judging entry resolves Firebase Auth before mounting either public workspace. Google and anonymous identities can access public synthetic data. App Check separately attests advisory requests. A shared per-browser reservation survives identity changes. The local Inspector remains the authority for worker execution. [Identity, deployment and trust boundaries](ACCESS.md)
+
 Classic Firebase Hosting serves the judging build with interactive forensics, measured fixture comparisons and a deterministic planning sandbox. Its advisory panel accepts fixed public synthetic cases and uses production reCAPTCHA Enterprise App Check with limited-use tokens. The separate portable replay build works offline and contains no project configuration. Both static builds exclude the loopback Node service, worker dispatch and operator controls. The local service trusts its host and operator browser. External workloads, hostile hosts and multi-tenant isolation remain outside the verification scope. [Release guide](RELEASE.md)
 
 The hybrid candidate projects all 476 original events and 21 SDK receipts into a portable recording. The exporter compares the JSONL executor journal to the final snapshot, checks the protected denial, and matches each worker receipt to its recorded turn window. The Inspector receipt joins by operation #81. The export uses mission-relative timestamps and a public recording identifier. The public build uses those records for presentation, blast radius and lineage. Its separately attested advisory feature has fixed synthetic inputs and no route to the independent Inspector. [Recorded journal](../public/fulfilment-replay.json)

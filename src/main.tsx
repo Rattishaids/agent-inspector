@@ -15,8 +15,13 @@ const App = lazy(import.meta.env.MODE === 'replay' || import.meta.env.MODE === '
     : () => import('./fulfilment/Replay')
   : () => import('./App'))
 
+const JudgingAccess = import.meta.env.MODE === 'judging'
+  ? lazy(() => import('./auth/JudgingAccess')) : undefined
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <Suspense fallback={<div role="status" className="callout">Loading Agent Inspector…</div>}><App /></Suspense>
+    <Suspense fallback={<div role="status" className="callout">Loading Agent Inspector…</div>}>
+      {JudgingAccess ? <JudgingAccess><App /></JudgingAccess> : <App />}
+    </Suspense>
   </StrictMode>,
 )

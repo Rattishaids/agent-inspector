@@ -124,6 +124,14 @@ export function Replay({hosted=false}: {hosted?:boolean}) {
   useEffect(()=>{
     if(presenting) dialog.current?.showModal()
   },[presenting])
+  useEffect(()=>{
+    if (!hosted || !run) return
+    const target = window.location.hash.slice(1)
+    if (!['recorded-mission', 'live-assessment', 'browser-planning', 'run-locally'].includes(target)) return
+    const section = document.getElementById(target)
+    if (section instanceof HTMLDetailsElement) section.open = true
+    section?.scrollIntoView()
+  },[hosted,run])
   if(!run)return <div className="callout" role="status">{failed?'Recorded evidence could not be loaded.':'Loading recorded live run…'}</div>
   const milestones=steps(run)
   const selected=milestones[step]

@@ -1,32 +1,20 @@
-import { initializeApp } from 'firebase/app'
-import { getToken, initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-check'
+import { getToken } from 'firebase/app-check'
+import { attestedJudgingApp, judgingConfigured, judgingOrigin } from '../auth/judgingFirebase'
+export { judgingConfigured } from '../auth/judgingFirebase'
 import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode, InferenceSource } from 'firebase/ai'
 import { publicNotes } from './assessmentCases'
 import { assessmentOutputTokens, assessmentResponseJSON, assessmentTimeoutMs, notePrompt, parseAssessment } from './assessmentPolicy'
 import { withAssessmentDeadline } from './assessmentDeadline'
 
-const options = {
-  apiKey: import.meta.env.VITE_JUDGING_FIREBASE_API_KEY,
-  projectId: import.meta.env.VITE_JUDGING_FIREBASE_PROJECT_ID,
-  appId: import.meta.env.VITE_JUDGING_FIREBASE_APP_ID,
-}
-const siteKey = import.meta.env.VITE_JUDGING_ENTERPRISE_SITE_KEY
 const modelId = import.meta.env.VITE_JUDGING_MODEL || 'gemini-3.5-flash-lite'
-const origin = import.meta.env.VITE_JUDGING_HTTPS_ORIGIN
 const budgetKey = 'agent-inspector-judge-assessment-v1'
 
-export const judgingConfigured = Boolean(options.apiKey && options.projectId && options.appId && siteKey && /^https:\/\/[^/]+$/.test(origin || ''))
-
 export function canRunPublicAssessment() {
-  return judgingConfigured && location.protocol === 'https:' && location.origin === origin && Boolean(navigator.locks)
+  return judgingConfigured && location.protocol === 'https:' && location.origin === judgingOrigin && Boolean(navigator.locks)
 }
 
 function configure() {
-  const app = initializeApp(options, 'agent-inspector-judging')
-  const check = initializeAppCheck(app, {
-    provider: new ReCaptchaEnterpriseProvider(siteKey),
-    isTokenAutoRefreshEnabled: false,
-  })
+  const {app,check} = attestedJudgingApp('agent-inspector-judging')
   const ai = getAI(app, {backend:new GoogleAIBackend(),useLimitedUseAppCheckTokens:true})
   return {check, ai}
 }

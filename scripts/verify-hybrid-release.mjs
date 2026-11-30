@@ -27,11 +27,11 @@ const browser = deviceProfile ? await chromium.launchPersistentContext(profilePa
 const suffix = deviceProfile ? '-device' : cloudOnly ? '-cloud-only' : ''
 const evidenceSuffix = process.argv.includes('--live') ? suffix : '-offline'
 mkdirSync(outputDir,{recursive:true})
-try {
+async function verify() {
   const page = deviceProfile ? await browser.newPage() : await browser.newPage({viewport:{width:1920,height:1080},reducedMotion:'reduce'})
   page.on('pageerror', error => report.pageErrors.push(error.name))
   page.on('request', request => {
-    if (!report.liveStarted && /googleapis\.com|\/api\/fulfilment/.test(request.url())) report.initialRuntimeOrModelRequests++
+    if (!report.liveStarted && /firebasevertexai\.googleapis\.com|\/api\/(fulfilment|emergent)/.test(request.url())) report.initialRuntimeOrModelRequests++
   })
   page.on('response', response => {
     const url = new URL(response.url())
@@ -52,6 +52,16 @@ try {
   assert.equal(home?.status(),200)
   assert.match(home.headers()['content-security-policy'] ?? '',/firebaseappcheck\.googleapis\.com/)
   if (deployed) assert.equal((await page.request.get(origin+'/api/fulfilment/state')).status(),404)
+  await page.getByRole('button',{name:'Continue as Guest'}).waitFor()
+  assert.equal(await page.getByText('RECORDED HYBRID MISSION',{exact:true}).count(),0)
+  if (!process.argv.includes('--guest')) {
+    assert.equal(report.initialRuntimeOrModelRequests,0)
+    report.success=true
+    report.scope='Signed-out judging entry only. Use --guest to verify the workspace with actual Firebase Anonymous Authentication.'
+    return
+  }
+  await page.getByRole('button',{name:'Continue as Guest'}).click()
+  await page.getByText('Guest session',{exact:true}).waitFor()
   await page.getByText('RECORDED HYBRID MISSION',{exact:true}).waitFor()
   await page.getByRole('link',{name:/^Watch Agent Inspector in action/}).waitFor()
   await page.getByRole('link',{name:/^Try live AI security assessment/}).waitFor()
@@ -137,6 +147,9 @@ try {
   assert.deepEqual(report.pageErrors,[])
   report.cspDirectives=await page.evaluate(()=>[...new Set(globalThis.observedCspDirectives)])
   report.success=true
+}
+try {
+  await verify()
 } finally {
   writeFileSync(output(`hybrid-release-browser-verification${deployed?'-deployed':''}${evidenceSuffix}.json`),JSON.stringify(report,null,2)+'\n')
   console.log(JSON.stringify(report))
