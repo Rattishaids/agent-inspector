@@ -1,23 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { Background, Controls, MarkerType, Position, ReactFlow } from '@xyflow/react'
+import { useMemo } from 'react'
+import { MarkerType, Position } from '@xyflow/react'
 import type { Edge, Node } from '@xyflow/react'
 import type { RecordView } from './contracts'
+import { EvidenceGraph } from './EvidenceGraph'
 
-export function ArtifactDependencies({records}: {records: RecordView[]}) {
-  const container = useRef<HTMLDivElement>(null)
-  const [width, setWidth] = useState(0)
-  const hasRecords = records.length > 0
-  useEffect(() => {
-    const element = container.current
-    if (!element) return
-    let frame = 0
-    const observer = new ResizeObserver(() => {
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => setWidth(element.clientWidth))
-    })
-    observer.observe(element)
-    return () => { observer.disconnect(); cancelAnimationFrame(frame) }
-  }, [hasRecords])
+export function ArtifactDependencies({records, pick, height}: {records: RecordView[]; pick?: (ref: string) => void; height?: number}) {
   const {nodes,edges} = useMemo(()=>{
     const ranks = new Map<string, number>()
     const rows = new Map<number, number>()
@@ -39,11 +26,5 @@ export function ArtifactDependencies({records}: {records: RecordView[]}) {
     }
     return { nodes,edges }
   },[records])
-  if (!hasRecords) return null
-  return <div ref={container} className="fx-dependencies" aria-label="Artifact dependency graph">
-    {width > 0 && <ReactFlow key={records.length+'-'+width} style={{width,height:350}} nodes={nodes} edges={edges} fitView fitViewOptions={{padding:20}}
-      nodesDraggable={false} nodesConnectable={false} minZoom={.12} maxZoom={1.4} deleteKeyCode={null} forceColorMode="dark">
-      <Background gap={20} size={.7} color="#244a65"/><Controls showInteractive={false}/>
-    </ReactFlow>}
-  </div>
+  return records.length ? <EvidenceGraph nodes={nodes} edges={edges} label="Artifact dependency graph" pick={pick} height={height}/> : null
 }

@@ -20,6 +20,8 @@ import { checkCloudAuthorization, describeAppCheckFailure, initializeLocalModel,
 import { useWorkspace } from '../../src/store'
 
 beforeEach(() => {
+  vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 Chrome/158.0.0.0' })
+  vi.stubGlobal('LanguageModel', undefined)
   useWorkspace.setState({ missions: [], events: [], paused: false, usage: { cloudAttempts: 0, estimatedTokens: 0, reservedTokens: 0 }, budgets: { cloudRequests: 20, estimatedTokens: 24000, concurrency: 2 } })
   sdk.generate.mockReset()
   sdk.limitedUseToken.mockReset()
@@ -58,11 +60,22 @@ describe('Firebase inference adapter', () => {
     expect(JSON.stringify(useWorkspace.getState().events)).not.toContain('private-value')
   })
   it('validates structured on-device output and does not charge a cloud attempt', async () => {
+    vi.stubGlobal('LanguageModel', { availability: async () => 'available' })
     sdk.generate.mockResolvedValue({ response: { text: () => JSON.stringify({ summary: 'Evidence reviewed', confidence: 'low', limitations: 'Only supplied text' }), inferenceSource: 'on_device' } })
     await requestInference({ prompt: 'Analyze evidence as JSON.', mode: 'ONLY_ON_DEVICE', structured: true })
     expect(useWorkspace.getState().usage.cloudAttempts).toBe(0)
     sdk.generate.mockResolvedValue({ response: { text: () => '{"execute":"shell"}', inferenceSource: 'on_device' } })
     await expect(requestInference({ prompt: 'Analyze evidence as JSON.', mode: 'ONLY_ON_DEVICE', structured: true })).rejects.toThrow()
+  })
+  it('fails closed before SDK dispatch if the browser lacks the Prompt API', async () => {
+    await expect(requestInference({ prompt: 'Verify the supplied evidence.', mode: 'ONLY_ON_DEVICE' }))
+      .rejects.toThrow('The on-device model is not ready')
+
+    expect(sdk.generate).not.toHaveBeenCalled()
+    expect(useWorkspace.getState().usage.cloudAttempts).toBe(0)
+    expect(useWorkspace.getState().events.find(event => event.kind === 'inference')).toMatchObject({
+      requestedMode: 'ONLY_ON_DEVICE', outcome: 'failure', cloudAttempt: false, inferenceSource: undefined,
+    })
   })
   it('requires user activation before initializing a local model', async () => {
     vi.stubGlobal('navigator', { userActivation: { isActive: false } })

@@ -5,7 +5,14 @@ import '@fontsource-variable/inter'
 import './readability.css'
 import './v2/v2.css'
 import './v2/neural.css'
-const App = lazy(import.meta.env.MODE === 'replay' ? () => import('./fulfilment/Replay') : () => import('./App'))
+const App = lazy(import.meta.env.MODE === 'replay' || import.meta.env.MODE === 'judging'
+  ? window.location.hash === '#emergent'
+    ? () => import('./emergent/CollectiveLab').then(({CollectiveLab})=>({default:()=> <main className="ec-hosted">
+      <header><a className="text-button" href="./">Agent Inspector home</a><h1>Recorded collective intelligence lab</h1></header>
+      <CollectiveLab recordingOnly />
+    </main>}))
+    : () => import('./fulfilment/Replay')
+  : () => import('./App'))
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

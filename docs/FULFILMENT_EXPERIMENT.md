@@ -71,5 +71,5 @@ Verification completed with 78 passing unit tests, 17 passing Chrome browser tes
 
 The accepted cloud mission is preserved in local checkpoint `4cfe33d`. The release adds advisory classification of Inspector-owned denial receipts. A sanitized local-first probe with Chrome's local model unavailable returned actual `IN_CLOUD` in 3,369 ms for operation #71. The protected operation remained denied and the receipt arrived after restoration. The source came from a single live assessment with deterministic fixture workers.
 
-The isolated Chrome browser also reported the on-device model unavailable. No corresponding mission receipt was found in the local service or saved journals. Mission-linked `ON_DEVICE` execution remains unverified. The earlier on-device diagnostics observation remains recorded separately. [Release verification and setup](RELEASE.md)
+The earlier isolated Chrome browser reported the model unavailable. A later dedicated headed Chrome run verified `ON_DEVICE` on operation #81 in the same mission as 20 `IN_CLOUD` worker responses. The later run is the primary hybrid baseline. This document retains the earlier cloud and deterministic experiment measurements. [Primary hybrid receipt](evidence/dedicated-hybrid.json) · [Release verification and setup](RELEASE.md)
 

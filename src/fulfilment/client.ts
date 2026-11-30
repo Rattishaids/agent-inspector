@@ -1,7 +1,8 @@
-import { z } from 'zod'
-import { assessmentSchema, choiceSchema } from './contracts'
-import type { AssessmentLease, AssessmentMode, Lease, Options, View } from './contracts'
-import { initializeLocalModel, requestInference } from '../lib/firebase'
+import { assessmentInProgress, choiceSchema } from './contracts'
+import type { AssessmentLease, Lease, Options, View } from './contracts'
+import { requestInference } from '../lib/firebase'
+import type { RunSummary } from './intelligence'
+import { evaluateLease } from './assessmentClient'
 
 async function api<T>(path: string, data?: unknown): Promise<T> {
   const response = await fetch('/api/fulfilment/' + path, {
@@ -21,6 +22,7 @@ async function api<T>(path: string, data?: unknown): Promise<T> {
   return result as T
 }
 export const readPlane = () => api<{ ready: boolean; run: View | null }>('state')
+export const readHistory = () => api<{ runs: RunSummary[] }>('history')
 export const startExperiment = (options: Options) => api<{ id: string }>('start', options)
 export const operatorAction = (run: View, action: 'review' | 'stop', approve?: boolean) =>
   api(
@@ -30,14 +32,11 @@ export const operatorAction = (run: View, action: 'review' | 'stop', approve?: b
       : {},
   )
 export const isolateInstance = (id: string, seq: number) => api(id + '/isolate', { seq })
+export const reviewCommunication = (id: string, op: number, release: boolean) =>
+  api(id + '/review-communication', { op, release })
 const outstanding = new Map<string, { id: string; instance: string; controller: AbortController }>()
 let claiming = false
-const assessmentJSON = z.toJSONSchema(assessmentSchema)
 let activeAssessment = false
-
-export function initializeInspector(mode: AssessmentMode, progress: (fraction: number) => void) {
-  return initializeLocalModel(progress, mode, false, false, assessmentJSON, 128)
-}
 
 async function pumpAssessment(run: View) {
   if (activeAssessment || !run.assessments?.some(a => a.status === 'pending')) return
@@ -45,19 +44,7 @@ async function pumpAssessment(run: View) {
   try {
     const { lease } = await api<{ lease: AssessmentLease | null }>(run.id + '/claim-assessment', {})
     if (!lease) return
-    const started = performance.now()
-    let source, result
-    try {
-      const response = await requestInference({
-        mode: lease.mode, prompt: lease.prompt, jsonSchema: assessmentJSON, outputTokens: 128,
-        timeoutMs: 120000, agentId: run.id + '/inspector/' + lease.op,
-      })
-      source = response.source
-      if (!response.cancelled) result = assessmentSchema.parse(JSON.parse(response.text))
-    } catch { /* A failed assessment cannot change the deterministic review. */ }
-    await api(run.id + '/assessment-result', {
-      key: lease.key, source, result, latencyMs: Math.min(150000, Math.round(performance.now() - started)),
-    })
+    await api(run.id + '/assessment-result', await evaluateLease(run.id, lease))
   } finally {
     activeAssessment = false
   }
@@ -120,15 +107,19 @@ async function pumpCloud(run: View | null) {
 }
 
 let following: string | undefined
+const needsBrowser = (run: View) =>
+  run.assessments?.some(assessmentInProgress) ||
+  ((run.status === 'RUNNING' || run.status === 'REVIEW') &&
+    (run.options.mode === 'firebase' || Boolean(run.options.assessment && run.options.assessment !== 'off')))
+
 // Continue serving leased turns when the operator navigates to another workspace page.
 export function followCloud(run: View | null) {
-  if (!run || (run.status !== 'RUNNING' && run.status !== 'REVIEW') || following === run.id) return
-  if (run.options.mode !== 'firebase' && (!run.options.assessment || run.options.assessment === 'off')) return
+  if (!run || !needsBrowser(run) || following === run.id) return
   following = run.id
   void (async () => {
     try {
       let current: View | null = run
-      while (current?.id === run.id && (current.status === 'RUNNING' || current.status === 'REVIEW')) {
+      while (current?.id === run.id && needsBrowser(current)) {
         await pumpCloud(current)
         void pumpAssessment(current).catch(() => {})
         await new Promise((resolve) => setTimeout(resolve, 250))

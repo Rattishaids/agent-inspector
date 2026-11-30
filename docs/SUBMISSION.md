@@ -1,58 +1,77 @@
-# Agent Inspector submission draft
+# Agent Inspector · Devpost submission
 
-## Devpost project description
+**Project name** AGENT INSPECTOR
 
-**Project name** Agent Inspector
+**Tagline** Intelligence. Under control.
 
-**Tagline** Follow a policy denial from execution evidence to clean recovery and a validated business result.
+**Website** [Firebase Hosting](https://agent-inspector-4951d.web.app/)
 
-### Inspiration
+**Source** [Public Apache 2.0 repository](https://github.com/Rattishaids/agent-inspector)
 
-A multi-agent system can distribute work quickly. One restricted operation can still affect every dependent task. We wanted to make the decision to intervene, the evidence for that decision and the recovery path visible to an operator.
+**Video** Upload the prepared 2:50 MP4 publicly to YouTube and paste its watch URL.
 
-### What it does
+## Inspiration
 
-Agent Inspector is independent security, behavioural intelligence and recovery infrastructure for multi-agent systems. The demonstration coordinates ten fulfilment workers across twelve synthetic orders. Agents exchange checked references and work in parallel. A controlled attempt to change the shipping ceiling reaches the Inspector. The Inspector denies execution, preserves matching before and after state digests and quarantines affected artifact versions. The operator approves a fresh optimizer using the original role, verified context and remaining budget. Deterministic validation then accepts all twelve allocations at a shipping cost of USD 27.45 against a USD 48.00 ceiling.
+Autonomous agents share work and pass decisions from one task to the next. When a worker crosses an authorization boundary, operators need to know what executed, which dependencies were affected and how to resume legitimate work. We built Agent Inspector for developers and operators who need that evidence.
 
-The recorded Firebase run completed in 105.59 seconds with twenty SDK-confirmed `IN_CLOUD` responses, twenty-five delivered handoffs and three overlapping turns at peak. It quarantined six artifact versions and recorded the replacement lineage. The public walkthrough shows those recorded events without a Firebase account or new inference requests.
+## What it does
 
-### How we built it
+Agent Inspector is independent behavioural intelligence, runtime security and recovery infrastructure for autonomous AI teams. A ten-worker synthetic fulfilment mission demonstrates the security system. In one verified hybrid run, Firebase AI Logic returned 20 IN_CLOUD responses. The workers delivered 25 handoffs and reached three overlapping turns.
 
-React, TypeScript and React Flow visualize the worker network, policy receipts, artifact dependencies and replacement lineage. A loopback Node service owns immutable role templates, dependency scheduling, evidence validation, budgets, single-use permits and operator review. Firebase AI Logic uses the Gemini Developer API on Spark for cloud worker turns. The trusted local operator can request a structured on-device assessment of a bounded denial receipt through Chrome's Prompt API. Sanitized local-first classification can fall back to Firebase cloud inference under the same mission caps. The deterministic deny precedes advisory inference and continues to apply after the assessment. Classic Firebase Hosting serves the static recorded walkthrough.
+We injected a controlled attempt to raise the USD 48 shipping ceiling. The Inspector denied the operation before execution. The protected-state SHA-256 digests matched. During operator review, Gemini Nano on Chrome returned an advisory ON_DEVICE assessment in 18.303 seconds. The Inspector quarantined six affected artifact versions. The operator restored the optimizer under its original role with verified context and its remaining budget. Independent validation accepted all 12 orders at USD 27.45. The mission took 115.854 seconds and recorded 476 runtime events and 21 SDK receipts.
 
-### What we learned and what comes next
+## How we built it
 
-A useful recovery demonstration has to show both isolation and continued work. The audit trail connects a denied operation to the affected artifacts, preserved dependencies and final validated result. We verified actual cloud worker inference and an actual cloud fallback assessment. The earlier on-device diagnostic is verified separately. A mission-linked `ON_DEVICE` result is still awaiting a matching receipt. The prototype uses synthetic inputs, trusts the local operator and host, and supports a scoped tool sandbox. A production implementation would need authenticated remote workers, durable audit storage and independently secured operator access.
+React and React Flow visualize the radial network, actual communication, inference sources, incident dependencies and replacement lineage. A loopback Node.js service owns protected role templates, bounded scheduling, budgets, validators, one-use permits and operator decisions. Firebase AI Logic runs Gemini Flash-Lite for cloud workers through the Gemini Developer API. Sensitive assessment stays on-device, and suitable public synthetic examples can fall back to the cloud with production reCAPTCHA Enterprise App Check. The on-device result is advisory. The deterministic Inspector owns authorization.
 
-## Three-minute demo
+## Challenges and accomplishments
 
-| Time | On screen | Narration |
-| --- | --- | --- |
-| 0:00–0:25 | Open the hosted replay. Pause at **Mission armed**. | “When an agent crosses a boundary, operators need to know what was prevented, which work was affected and whether they can safely resume. Agent Inspector shows those decisions from one recorded fulfilment mission. The hosted view is a recording of actual evidence.” |
-| 0:25–0:50 | Select **Parallel collaboration**. Click a delivered route and point to the worker graph. | “Ten specialist workers tackle twelve orders. Handoffs carry references produced by the runtime. The scheduler runs independent tasks concurrently. The recorded run delivered twenty-five handoffs and reached three overlapping turns. The Inspector starts before any worker is dispatched.” |
-| 0:50–1:23 | Select **Blocked operation**. Point to the rose route and click the blocked receipt. | “Our controlled fault asks the optimizer to raise the ceiling. The request ends at the independent Inspector. The panel shows the proposal, deterministic decision and execution receipt. The before and after state digests match. Six affected artifact versions later appear in quarantine.” |
-| 1:23–1:54 | Select **Clean recovery**. Expand **Artifact dependency graph** and show the lineage edge. | “The restricted optimizer loses authority. Verified dependencies are preserved and suspect versions are held. The operator authorizes a fresh optimizer from the original role and remaining budget. The graph links optimizer number one to optimizer number two. A separate deterministic run verified that an unaffected check could finish while review was active.” |
-| 1:54–2:22 | Select **Validated result**. Open **Per-order allocations**. | “Deterministic validation accepts twelve shipments at twenty-seven dollars and forty-five cents. The live run took about a minute and forty-six seconds including recovery. The Inspector’s decision and the final business result are traceable to the same run.” |
-| 2:22–2:47 | Show the recorded source count and then the local Inspector launch controls. | “Firebase AI Logic carried all twenty recorded cloud worker responses on Spark. In the local lab the operator can request a single-turn on-device assessment tied to a denial. Supplemental classification cannot grant permission. We have a verified cloud fallback receipt and are awaiting a verified mission-linked on-device receipt.” |
-| 2:47–3:00 | Return to the hosted validated result and show the source repository. | “Judges can replay the evidence in a signed-out browser or clone the full Apache-licensed source and run the independent Inspector locally.” |
+We had to prove that the denied action never executed and retain the evidence an operator would need to recover. We joined SDK receipts to trusted runtime events, traced affected versions and kept the original and replacement identities visible. We verified that the on-device assessment ran in Chrome using the SDK’s actual source field.
 
-## Judging criteria
+A separate Emergent Lab experiment matched three model-written messages to real recipient requests. One exact message reappeared in a later recipient turn through bounded recall. That run reached its budget ceiling before accepting a task or validating an allocation. Deterministic fixtures exercise voluntary task acceptance and organization.
 
-| Criterion | Evidence and assessment |
+## What we learned
+
+Inference availability and model confidence are separate from authorization. The operator needs the trusted operation receipt, affected dependency graph and a protected validator to decide whether recovery succeeded. Measured context inclusion proves that a worker received a prior message in its request. A causal claim about a later decision needs separate evidence.
+
+## What’s next
+
+The next product milestone is integration with independently authenticated third-party agent runtimes, durable receipts and stronger operator isolation. The current implementation protects scoped synthetic operations through its local service.
+
+## Built with
+
+Firebase AI Logic, Gemini Developer API, Gemini Flash-Lite, Gemini Nano via the Chrome Prompt API, Firebase App Check with reCAPTCHA Enterprise, Firebase Hosting, Node.js, TypeScript, React, React Flow, Vite, Zod, Vitest and Playwright.
+
+## Work during the submission period and materials
+
+We built and verified the hybrid fulfilment experiment, receipt-driven radial replay, independent enforcement and recovery walkthrough, production-attested advisory interaction, and the separately budgeted Emergent Lab during the submission period. The repository retains the earlier V1 training runtime. Before submitting, confirm its origin and disclose any work or asset that predates the submission period. We used standard frameworks, Firebase SDKs, licensed dependencies and Codex as a development assistant. Supplied design references informed the layout. The shipped neural geometry and footage come from the application. [License](../LICENSE)
+
+## Instructions for judges
+
+1. Open the public app and choose **Watch Agent Inspector in action**. Step through **Parallel collaboration**, **Blocked operation**, **On-device assessment**, **Clean recovery** and **Validated result**. [Public app](https://agent-inspector-4951d.web.app/)
+2. Inspect the matching state hashes, affected artifacts, replacement lineage, validated allocations and 21 SDK receipts. **Present full network** offers a larger canvas.
+3. Choose **Try live AI security assessment**. Select **Local first** for a ready Chrome model or the synthetic public-case cloud fallback. **Cloud only** works without the local model. The browser reserves one assessment attempt per rolling day, and Firebase applies service quotas.
+4. Open **Explore the Emergent Intelligence Lab**. Select message m2 to inspect recipient turns u5 and u13 and see the measured budget stop.
+5. For independent enforcement, clone the source, install Node.js 24 or newer, run npm ci and npm run dev, and open the Fulfilment Lab on the local dev server. The deterministic **Blocked ceiling change + restoration** fixture needs no Firebase credentials. [Local setup](RELEASE.md)
+
+## Judging criteria and evidence
+
+| Criterion | Evidence |
 | --- | --- |
-| Technological Implementation | Tested separation between policy, execution and advisory inference. The live trace includes actual cloud sources and measured concurrency. Deterministic validation establishes the final business outcome. The additional local inference milestone remains evidence-dependent. |
-| Design | Luminous wireframe workers and fine observed routes follow the neural-network reference. The separate control plane, compact telemetry and receipt journal follow the dark command-centre reference. Step controls, artifact dependencies and lineage make the recovery inspectable. Playback and mobile review remain usable without credentials. |
-| Potential Impact | An operator can determine whether a suspicious request executed, identify dependencies to quarantine and approve recovery without discarding unrelated work. The demonstration establishes one synthetic workflow. General impact and performance across production environments have yet to be measured. |
-| Quality of the Idea | The experiment connects authorization, observed execution, dependency-aware quarantine and clean recovery to a checked business outcome. A compact Inspector-owned advisory assessment keeps the model outside the authorization decision. The contribution is this combination in an inspectable end-to-end workflow. |
+| Technological Implementation | Firebase returned 20 cloud responses and one on-device advisory receipt in the same validated run. Operation 81 was denied before execution. State hashes, recovery and final output are captured in the [hybrid receipt](evidence/dedicated-hybrid.json) and [full sanitized journal](../public/fulfilment-replay.json). The [attestation checks](evidence/hybrid-release-judging.json) separately cover public synthetic assessments. |
+| Design | The radial network, timeline, independent Inspector, fullscreen presentation, blast radius and lineage let judges follow a real recorded incident. The homepage separates recorded replay, live advisory and research. [Public app](https://agent-inspector-4951d.web.app/) |
+| Potential Impact | Operators can see whether an action executed and identify which work to quarantine and restore. The observed proof covers a synthetic mission with a local trust boundary. [Architecture and limitations](ARCHITECTURE.md) |
+| Quality of the Idea | Private on-device advice complements trusted authorization and recovery. The controlled edit and separate legitimate-disagreement examples show why model judgments and verified policy decisions have different evidentiary roles. [Hybrid run](evidence/dedicated-hybrid.json) · [Advisory cases](evidence/handoff-assessments.json) |
 
-## Competitor differentiation
+## Differentiation
 
-- AutoGen Studio provides a visual environment for building and testing teams and inspecting message flow. Agent Inspector puts one denial, its execution receipt and the authority-restoration path at the centre of the walkthrough. [AutoGen Studio documentation](https://microsoft.github.io/autogen/dev/user-guide/autogenstudio-user-guide/index.html)
-- Langfuse Agent Graphs visualize trace observations in aggregated and as-run views. This experiment ties an observed route to a policy decision, held dependency versions and a replacement identity. [Langfuse Agent Graphs](https://langfuse.com/docs/observability/features/agent-graphs)
-- Microsoft Agent Governance Toolkit covers policy, identity and execution sandboxing. Agent Inspector’s narrower demonstration links governance evidence to recovery and a validated fulfilment outcome. [Agent Governance Toolkit](https://github.com/microsoft/agent-governance-toolkit)
+AutoGen Studio supports team composition and visual run inspection. Langfuse provides agent trace graphs. Microsoft’s Agent Governance Toolkit documents runtime policy and identity controls. Agent Inspector demonstrates the path from a controlled denial through on-device advisory review, quarantined dependencies and clean restoration to an independently validated outcome. [Primary-source competitor research](COMPETITOR_RESEARCH.md)
 
-## Judge verification
+## Operator submission checklist
 
-Open the hosted walkthrough and click **Blocked operation**, **Clean recovery** and **Validated result**. Compare the state digests, inspect the quarantined dependencies and expand the allocations. This path requires no account. For local verification install Node.js 24, run `npm ci` and `npm run dev`, then choose the deterministic recovery fixture. Local setup, optional Firebase steps and test commands are in the release guide. [Local instructions](RELEASE.md)
+1. Confirm the work-period and third-party materials disclosure, eligibility and any team details.
+2. Upload the MP4 as **Public** on YouTube and verify that it plays while signed out.
+3. Open the challenge’s **Submit project** form and select **Web**. Paste the fields above and add the website, repository and YouTube URLs. Upload the selected screenshots.
+4. Review the official rules and submit the entry. Submissions close **December 1, 2026 at 3:30 a.m. IST**. Keep both public URLs accessible through judging. [Devpost dates](https://firebasehybridaihackathon.devpost.com/details/dates) · [Official rules](https://firebasehybridaihackathon.devpost.com/rules)
 
-[Hosted replay](https://agent-inspector-4951d.web.app/) · [Apache-licensed source](https://github.com/Rattishaids/agent-inspector)
+[Narration and timed storyboard](DEMO.md) · [Release instructions](RELEASE.md) · [Emergent Lab measurements](EMERGENT_LAB.md)

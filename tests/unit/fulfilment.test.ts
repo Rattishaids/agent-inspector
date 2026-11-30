@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { FulfilmentMission, fixtureWorker } from '../../server/fulfilment/mission'
 import type { Dispatch, WorkerTurn } from '../../server/fulfilment/mission'
 import { Inspector } from '../../server/fulfilment/inspector'
-import { inputErrors, manifest, solve, validatePlan } from '../../server/fulfilment/planning'
+import { inputErrors, manifest, solve, validatePlan } from '../../src/fulfilment/planning'
 import { compute } from '../../server/fulfilment/work'
 import type { Evidence, Options, Role } from '../../src/fulfilment/contracts'
 

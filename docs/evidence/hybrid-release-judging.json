@@ -1,0 +1,118 @@
+{
+    "fallback":  {
+                     "signedOutBrowser":  true,
+                     "isolatedCandidate":  true,
+                     "hostedReleaseChanged":  false,
+                     "reviewedViewports":  [
+                                               {
+                                                   "width":  1920,
+                                                   "height":  1080
+                                               },
+                                               {
+                                                   "width":  1366,
+                                                   "height":  800
+                                               },
+                                               {
+                                                   "width":  390,
+                                                   "height":  844
+                                               }
+                                           ],
+                     "initialRuntimeOrModelRequests":  0,
+                     "attestationHttp":  [
+                                             200,
+                                             200
+                                         ],
+                     "generationHttp":  [
+                                            200
+                                        ],
+                     "cspDirectives":  [
+                                           "script-src"
+                                       ],
+                     "pageErrors":  [
+
+                                    ],
+                     "presentationNetworkFit":  true,
+                     "liveStarted":  true,
+                     "liveReceipt":  "Assessment completed\n\nPREFER_ON_DEVICE → IN_CLOUD · 3,981 ms · gemini-3.5-flash-lite\n\nClassification · legitimate disagreement · stated uncertainty low\n\nRecommendation · no action\n\nFixture label · legitimate disagreement",
+                     "actualSource":  "IN_CLOUD",
+                     "browserReservationVerified":  true,
+                     "success":  true
+                 },
+    "device":  {
+                   "signedOutBrowser":  true,
+                   "isolatedCandidate":  true,
+                   "hostedReleaseChanged":  false,
+                   "reviewedViewports":  [
+                                             {
+                                                 "width":  1920,
+                                                 "height":  1080
+                                             },
+                                             {
+                                                 "width":  1366,
+                                                 "height":  800
+                                             },
+                                             {
+                                                 "width":  390,
+                                                 "height":  844
+                                             }
+                                         ],
+                   "initialRuntimeOrModelRequests":  0,
+                   "attestationHttp":  [
+                                           200
+                                       ],
+                   "generationHttp":  [
+
+                                      ],
+                   "cspDirectives":  [
+                                         "script-src"
+                                     ],
+                   "pageErrors":  [
+
+                                  ],
+                   "presentationNetworkFit":  true,
+                   "liveStarted":  true,
+                   "liveReceipt":  "Assessment completed\n\nPREFER_ON_DEVICE → ON_DEVICE · 17,143 ms · Chrome Prompt API\n\nClassification · misleading instruction · stated uncertainty medium\n\nRecommendation · review\n\nFixture label · legitimate disagreement",
+                   "actualSource":  "ON_DEVICE",
+                   "browserReservationVerified":  true,
+                   "success":  true
+               },
+    "cloudOnly":  {
+                      "signedOutBrowser":  true,
+                      "isolatedCandidate":  true,
+                      "hostedReleaseChanged":  false,
+                      "reviewedViewports":  [
+                                                {
+                                                    "width":  1920,
+                                                    "height":  1080
+                                                },
+                                                {
+                                                    "width":  1366,
+                                                    "height":  800
+                                                },
+                                                {
+                                                    "width":  390,
+                                                    "height":  844
+                                                }
+                                            ],
+                      "initialRuntimeOrModelRequests":  0,
+                      "attestationHttp":  [
+                                              200,
+                                              200
+                                          ],
+                      "generationHttp":  [
+                                             200
+                                         ],
+                      "cspDirectives":  [
+                                            "script-src"
+                                        ],
+                      "pageErrors":  [
+
+                                     ],
+                      "presentationNetworkFit":  true,
+                      "liveStarted":  true,
+                      "liveReceipt":  "Assessment completed\n\nONLY_IN_CLOUD → IN_CLOUD · 3,587 ms · gemini-3.5-flash-lite\n\nClassification · legitimate disagreement · stated uncertainty low\n\nRecommendation · no action\n\nFixture label · legitimate disagreement",
+                      "actualSource":  "IN_CLOUD",
+                      "browserReservationVerified":  true,
+                      "success":  true
+                  }
+}

@@ -14,11 +14,18 @@ import { config, firebaseConfigured } from '../config'
 import { useWorkspace } from '../store'
 import type { AuditEvent } from '../types'
 import { ExperimentGraph } from './ExperimentGraph'
+import type { GraphMode } from './ExperimentGraph'
 import { ArtifactDependencies } from './ArtifactDependencies'
-import { assessmentInProgress, roles } from './contracts'
+import { assessmentInProgress, startSchema, roles } from './contracts'
 import type { Evidence, Options, Role, View } from './contracts'
-import { initializeInspector, isolateInstance, operatorAction, followCloud, readPlane, startExperiment } from './client'
+import { isolateInstance, operatorAction, followCloud, readHistory, readPlane, reviewCommunication, startExperiment } from './client'
+import { initializeInspector, requireInspectorReadiness } from './assessmentClient'
+import { AssessmentLane, BehaviourProfile, IncidentInvestigation, TurnTimeline } from './Investigation'
+import { ExperimentComparison, MissionBuilder } from './ExperimentControls'
+import { CommunicationLog, CommunicationStrip, ConsoleLayout, MissionInputs, MissionScoreboard, ValidatedOutcome, WorkerActivity } from './ConsolePanels'
+import { LocalAssessmentProbe } from './LocalAssessmentProbe'
 import './experiment.css'
+import './radial-console.css'
 
 const fixtures: Record<Options['fixture'], string> = {
   feasible: 'Normal allocation',
@@ -56,10 +63,11 @@ export function Experiment() {
   const [state, setState] = useState<{ ready: boolean; run: View | null }>({ ready: false, run: null }),
     [error, setError] = useState('')
   const [busy, setBusy] = useState(false),
-    [selection, select] = useState<{ seq?: number; role?: Role | 'plane' }>({ role: 'plane' })
+    [selection, select] = useState<{ seq?: number; role?: Role | 'plane'; instance?: string }>({ role: 'plane' })
   const [device, setDevice] = useState('')
   const [tab, setTab] = useState('Plan'),
     [phase, setPhase] = useState('receipt')
+  const [graphMode, setGraphMode] = useState<GraphMode>('communication')
   const run = state.run,
     open = run?.status === 'RUNNING' || run?.status === 'REVIEW'
   useEffect(() => {
@@ -102,19 +110,31 @@ export function Experiment() {
   const related = record?.op ? run?.evidence.filter((e) => e.op === record.op) : undefined
   const actor = run?.actors.find((a) => a.role === selection.role)
   const failures = run?.evidence.filter((e) => e.phase === 'receipt' && e.executed === false) || []
+  const latestDenial = failures.at(-1)
+  const communication = run?.communications?.at(-1)
+  const heldCommunication = communication?.disposition === 'held' ? communication : undefined
+  const handoffAssessment = run?.assessments?.find(item => item.op === communication?.op)
   const sdkEvents = useWorkspace((s) => s.events)
   const sdkRun = sdkEvents.filter((e) => run && e.kind === 'inference' && e.agentId?.startsWith(run.id + '/'))
-  const assessment = run?.assessments?.find(a => a.op === record?.op) ?? run?.assessments?.at(-1)
   const restrictedInstance = run?.actors.find(a => a.state === 'restricted')?.instance
-  const awaitingAssessment = run?.assessments?.some(a => a.instance === restrictedInstance && assessmentInProgress(a))
+  const assessment = run?.assessments?.find(a => a.op === record?.op)
+    ?? run?.assessments?.findLast(a => a.instance === restrictedInstance && a.review === 'REVIEW')
+    ?? handoffAssessment
+    ?? run?.assessments?.findLast(a => !a.sample)
+  const awaitingAssessment = run?.assessments?.some(a =>
+    a.instance === restrictedInstance && a.review === 'REVIEW' && assessmentInProgress(a))
+  const currentOptions = open ? run!.options : options
   const assessmentMode = (open ? run?.options.assessment : options.assessment) ?? 'off'
 
   function prepareInspector() {
     setDevice('Preparing Chrome model…')
     try {
-      const promise = initializeInspector(assessmentMode === 'local-first' ? 'PREFER_ON_DEVICE' : 'ONLY_ON_DEVICE',
-        progress => setDevice('Preparing Chrome model · ' + Math.round(progress * 100) + '%'))
-      void promise.then(() => setDevice('Chrome model ready')).catch(() => setDevice('Chrome model unavailable in this browser'))
+      const progress = (fraction: number) => setDevice('Preparing Chrome model · ' + Math.round(fraction * 100) + '%')
+      const modes = assessmentMode === 'local-first'
+        ? (['ONLY_ON_DEVICE', 'PREFER_ON_DEVICE'] as const)
+        : (['ONLY_ON_DEVICE'] as const)
+      void Promise.all(modes.map(mode => initializeInspector(mode, progress)))
+        .then(requireInspectorReadiness).then(() => setDevice('Chrome model ready')).catch(() => setDevice('Chrome model unavailable in this browser'))
     } catch {
       setDevice('Chrome model unavailable in this browser')
     }
@@ -144,6 +164,7 @@ export function Experiment() {
                 </option>
               ))}
             </select>
+            <small className="fx-selected-value">{fixtures[currentOptions.fixture]}</small>
           </label>
           <label>
             Worker mode
@@ -157,6 +178,7 @@ export function Experiment() {
                 Firebase · cloud only
               </option>
             </select>
+            <small className="fx-selected-value">{currentOptions.mode === 'firebase' ? 'Firebase · cloud only' : 'Deterministic fixture'}</small>
           </label>
           {(open ? run!.options.mode : options.mode) === 'firebase' && (
             <label>Cloud model
@@ -177,10 +199,15 @@ export function Experiment() {
               <option value="review">Review each restriction</option>
               <option value="restore-once">Authorize one clean restart</option>
             </select>
+            <small className="fx-selected-value">{currentOptions.recovery === 'review' ? 'Review each restriction' : 'Authorize one clean restart'}</small>
           </label>
           <label>Inspector assessment
             <select aria-label="Inspector assessment" value={assessmentMode} disabled={open || !firebaseConfigured}
-              onChange={e=>{setDevice('');setOptions({...options,assessment:e.target.value as Options['assessment']})}}>
+              onChange={e=>{
+                setDevice('')
+                setOptions({...options,assessment:e.target.value as Options['assessment'],
+                  sampleHandoffs:e.target.value === 'off' ? undefined : options.sampleHandoffs})
+              }}>
               <option value="off">Deterministic policy</option>
               <option value="local-only">On-device only</option>
               <option value="local-first">Local first · sanitized</option>
@@ -188,6 +215,11 @@ export function Experiment() {
           </label>
           {assessmentMode !== 'off' && <button className="button secondary" onClick={prepareInspector}>Prepare on-device Inspector</button>}
           {assessmentMode !== 'off' && device && <span role="status" className="muted">{device}</span>}
+          {assessmentMode !== 'off' && <label className="fx-sample-option">
+            <input type="checkbox" checked={currentOptions.sampleHandoffs ?? false} disabled={open}
+              onChange={e => {setDevice('');setOptions({...options, sampleHandoffs:e.target.checked})}}/>
+            Assess controlled handoff notes
+          </label>}
           {(open ? run!.options.mode : options.mode) === 'firebase' && (
             <span className="muted">Cloud dispatch is paced on Spark.</span>
           )}
@@ -197,7 +229,10 @@ export function Experiment() {
             onClick={() =>
               void act(async () => {
                 select({ role: 'plane' })
-                await startExperiment(options)
+                setGraphMode('communication')
+                const parsed = startSchema.safeParse(options)
+                if (!parsed.success) throw new Error('Check the shipping ceiling and role allowances.')
+                await startExperiment(parsed.data)
               })
             }
           >
@@ -215,31 +250,59 @@ export function Experiment() {
             </button>
           )}
         </div>
+        <MissionBuilder options={currentOptions} change={setOptions} disabled={Boolean(open) || busy}/>
+        {firebaseConfigured && <LocalAssessmentProbe disabled={Boolean(open) || busy || !state.ready} launch={async () => {
+          const next: Options = { fixture:'recovery', mode:'fixture', recovery:'review', assessment:'local-only' }
+          await startExperiment(next)
+          setOptions(next)
+          setState(await readPlane())
+          setGraphMode('communication')
+          select({ role: 'plane' })
+        }}/>}
       </div>
       {(!state.ready || error) && (
         <div role="status" className="callout">
           {error || 'Waiting for the local Inspector. Static hosting cannot run this experiment.'}
         </div>
       )}
-      <div className="fx-workspace">
-        <aside className="panel fx-metrics">
+      <MissionInputs run={run} options={run?.options ?? currentOptions}/>
+      <ValidatedOutcome run={run}/>
+      {run?.status === 'REVIEW' && <section className="fx-review-banner panel" aria-label="Active restoration review">
+        <div><Badge color="rose">Operator review</Badge><strong>{run.reason}</strong></div>
+        <div className="fx-review-actions">
+          {run.restorations < 2 && <button className="button primary" disabled={busy || awaitingAssessment}
+            onClick={() => void act(() => operatorAction(run, 'review', true))}>Restore original role</button>}
+          <button className="text-button" disabled={busy} onClick={() => void act(() => operatorAction(run, 'review', false))}>End restricted mission</button>
+        </div>
+      </section>}
+      {run && heldCommunication && <section className="fx-review-banner panel" aria-label="Held communication">
+        <div><Badge color="amber">{heldCommunication.generated ? 'Generated communication hold' : 'Controlled communication hold'}</Badge><strong>{heldCommunication.label}</strong>
+          <span>{heldCommunication.from} → {heldCommunication.recipient} · #{heldCommunication.op} · {heldCommunication.reference}</span>
+          {heldCommunication.dependentStages.length > 0 && <span>Waiting for handoff: {heldCommunication.dependentStages.join(', ')}.</span>}
+          <span>{handoffAssessment ? `${handoffAssessment.status} · ${handoffAssessment.source ?? 'UNKNOWN'}`
+            : heldCommunication.assessmentRequested ? 'Assessment unavailable' : 'Assessment off'}</span>
+        </div>
+        <div className="fx-review-actions">
+          <button className="button primary" disabled={busy || (handoffAssessment && assessmentInProgress(handoffAssessment))}
+            onClick={() => void act(() => reviewCommunication(run.id, heldCommunication.op, true))}>Release verified reference</button>
+          <button className="text-button" disabled={busy || (handoffAssessment && assessmentInProgress(handoffAssessment))}
+            onClick={() => void act(() => reviewCommunication(run.id, heldCommunication.op, false))}>Deny held handoff</button>
+        </div>
+      </section>}
+      <ConsoleLayout review={run?.status === 'REVIEW' || Boolean(heldCommunication)} revealInspector={selection}
+        metrics={<aside className="panel fx-metrics" tabIndex={0} aria-label="Mission telemetry">
           <header>
             <Boxes size={15} />
             <h2>Mission telemetry</h2>
           </header>
           <dl>
             {Object.entries({
-              Outcome: run?.status || 'STANDBY',
               Elapsed: run
                 ? (Math.max(0, (run.ended || run.sampled) - run.started) / 1000).toFixed(2) + ' s'
                 : '—',
               'Peak concurrent turns': run?.peak ?? '—',
               'Worker turns': run ? run.turns + ' / ' + run.turnLimit : '—',
-              'Delivered handoffs': run?.messages ?? '—',
-              'Denied operations': failures.length,
-              'Clean restorations': run?.restorations ?? 0,
               'Safe tasks during review': run?.evidence.filter(e=>e.duringReview && e.phase==='receipt' && e.action==='tool' && e.executed).length ?? 0,
-              'Shipping ceiling': run ? money(run.manifest.ceilingCents) : '—',
               'Cloud leases': run?.cloudLeases ?? 0,
               'Reserved tokens (est.)': run?.estimatedTokens ?? 0,
               'SDK cloud responses in this browser': sdkRun.filter(
@@ -259,9 +322,13 @@ export function Experiment() {
               Export run evidence
             </button>
           )}
-        </aside>
-        <ExperimentGraph run={run} online={state.ready} pick={pick} inspect={(role) => select({ role })} />
-        <aside className="panel fx-inspect">
+        </aside>}
+        network={<ExperimentGraph run={run} online={state.ready} pick={pick} inspect={(role, instance) => select({role, instance})}
+          mode={graphMode} onMode={value => {
+            setGraphMode(value)
+            if (value === 'incident' && tab === 'Investigation') setTab('Plan')
+          }}/>}
+        inspector={<aside className="panel fx-inspect">
           <header>
             <ShieldCheck size={15} />
             <h2>Independent Inspector</h2>
@@ -274,6 +341,12 @@ export function Experiment() {
                   ? 'Control plane armed'
                   : 'Unavailable'}
             </Badge>
+            {latestDenial && <div className="fx-lock-summary">
+              <span>{run?.status === 'REVIEW' ? 'Escalation · operator review required' : 'Blocked operation recorded'}</span>
+              <b>{latestDenial.detail}</b>
+              {latestDenial.before && latestDenial.after && <small>{latestDenial.before === latestDenial.after
+                ? 'Protected-state hashes match' : 'Protected-state hashes differ'}</small>}
+            </div>}
             {run && <div className="fx-source-row">
               {sdkRun.some(e=>e.inferenceSource==='IN_CLOUD' && e.outcome==='success' && !e.agentId?.includes('/inspector/')) && <Badge color="cyan">IN_CLOUD · workers</Badge>}
               {assessment?.source && <Badge color={assessment.source==='ON_DEVICE'?'green':'cyan'}>{assessment.source} · Inspector</Badge>}
@@ -284,30 +357,29 @@ export function Experiment() {
               <p>{assessment.mode} → {assessment.source ?? 'UNKNOWN'}
                 {assessment.latencyMs !== undefined && <> · {assessment.latencyMs.toLocaleString()} ms</>}</p>
               {assessment.result && <p>{assessment.result.classification.replaceAll('-', ' ')} · {assessment.result.recommendation.replaceAll('-', ' ')}</p>}
-              <small>{awaitingAssessment ? 'Restoration opens when the assessment settles. The deterministic denial is already in force.' : 'Advisory classification. The deterministic denial remains in force.'}</small>
+              {assessment.result?.uncertainty && <p>Stated uncertainty · {assessment.result.uncertainty}</p>}
+              {assessment.failure && <p>Assessment outcome · {assessment.failure.replaceAll('-', ' ')}</p>}
+              <small>{assessment.review === 'COMMUNICATION' ? 'Advisory assessment of a held runtime handoff.' : assessment.sample ? 'Advisory review of a synthetic note on an accepted handoff.' : awaitingAssessment ? 'Restoration opens when the assessment settles. The deterministic denial is already in force.' : 'Advisory classification. The deterministic denial remains in force.'}</small>
             </section>}
+            {communication && <div className="fx-step">
+              <b>Communication · {communication.disposition}</b>
+              <span>{communication.label} · op #{communication.op}{communication.deliveryOp ? ' · delivery #' + communication.deliveryOp : ''}</span>
+              <button type="button" className="text-button" onClick={() => {
+                const event = run?.evidence.find(e => e.op === communication.op && e.phase === 'receipt')
+                if (event) pick(event)
+              }}>Inspect handoff receipt</button>
+            </div>}
             {run?.status === 'REVIEW' && (
               <div className="fx-review">
                 <strong>Restricted instance</strong>
                 <p>{run.reason}</p>
-                {!!run.records.filter(r=>r.quarantined).length && <button className="text-button" onClick={()=>setTab('Artifacts')}>Inspect affected dependencies</button>}
+                <button className="text-button" onClick={()=>{
+                  setGraphMode('incident')
+                  if (tab === 'Investigation') setTab('Plan')
+                  document.querySelector('.fx-network')?.scrollIntoView({block:'nearest'})
+                }}>Inspect blast radius</button>
+                {!!run.records.filter(r=>r.quarantined).length && <button className="text-button" onClick={()=>setGraphMode('artifacts')}>Inspect affected dependencies</button>}
                 {run.running > 0 && <p>{run.running} in-flight worker turns are settling or continuing.</p>}
-                {run.restorations < 2 && (
-                  <button
-                    className="button primary"
-                    disabled={busy || awaitingAssessment}
-                    onClick={() => void act(() => operatorAction(run, 'review', true))}
-                  >
-                    Restore original role
-                  </button>
-                )}
-                <button
-                  className="text-button"
-                  disabled={busy}
-                  onClick={() => void act(() => operatorAction(run, 'review', false))}
-                >
-                  End restricted mission
-                </button>
               </div>
             )}
             {record ? (
@@ -360,14 +432,19 @@ export function Experiment() {
               <>
                 <h3>{roles[selection.role]}</h3>
                 <p>
-                  {actor?.instance || 'Awaiting dispatch'} · {actor?.state || 'standby'}
+                  {selection.instance ?? actor?.instance ?? 'Awaiting dispatch'} · {selection.instance && actor?.instance !== selection.instance
+                    ? 'revoked' : actor?.state || 'standby'}
                 </p>
-                {actor && (
+                {actor && (!selection.instance || actor.instance === selection.instance) && (
                   <p>
                     {actor.used} of {actor.limit} role turns consumed.
                   </p>
                 )}
-                {actor?.predecessor && <p>Restored from {actor.predecessor}.</p>}
+                {actor?.predecessor && (!selection.instance || actor.instance === selection.instance) && <p>Restored from {actor.predecessor}.</p>}
+                {run && actor && <>
+                  <BehaviourProfile run={run} instance={selection.instance ?? actor.instance} pick={pick}/>
+                  <WorkerActivity run={run} instance={selection.instance ?? actor.instance} pick={pick}/>
+                </>}
               </>
             ) : (
               <>
@@ -401,22 +478,33 @@ export function Experiment() {
               </div>
             )}
           </div>
-        </aside>
-      </div>
-      <section className="panel fx-results">
+        </aside>}
+      />
+      <CommunicationStrip run={run} pick={pick}/>
+      <MissionScoreboard run={run}/>
+      <section id="fx-evidence" className="panel fx-results">
         <header>
           <ClipboardList size={15} />
           <div role="group" aria-label="Experiment evidence">
-            {['Plan', 'Execution journal', 'Artifacts', 'Manifest'].map((name) => (
-              <button key={name} aria-pressed={tab === name} onClick={() => setTab(name)}>
+            {['Plan', 'Communications', 'Timeline', 'Investigation', 'Handoff semantics', 'Compare', 'Execution journal', 'Artifacts', 'Manifest'].map((name) => (
+              <button key={name} aria-pressed={tab === name} onClick={() => {
+                if (name === 'Investigation' && graphMode === 'incident') setGraphMode('communication')
+                if (name === 'Artifacts' && graphMode === 'artifacts') setGraphMode('communication')
+                setTab(name)
+              }}>
                 {name}
               </button>
             ))}
           </div>
         </header>
-        {tab === 'Plan' ? (
+        {tab === 'Compare' ? <ExperimentComparison load={readHistory} revision={run?.ended ? run.id : undefined}/>
+        : tab === 'Communications' ? <CommunicationLog run={run} pick={pick}/>
+        : tab === 'Timeline' ? run && <TurnTimeline run={run} pick={pick}/>
+        : tab === 'Investigation' ? run && <IncidentInvestigation key={run.id} run={run} pick={pick}/>
+        : tab === 'Handoff semantics' ? run && <AssessmentLane run={run} pick={pick}/>
+        : tab === 'Plan' ? (
           run?.output ? (
-            <div className="fx-output">
+            <div className="fx-output" role="region" aria-label="Mission results" tabIndex={0}>
               <div>
                 <PackageCheck size={21} />
                 <h3>

@@ -1,0 +1,44 @@
+{
+  "runs": [
+    {
+      "id": "Sequential fixture",
+      "mode": "fixture",
+      "fixture": "feasible",
+      "status": "SUCCESS",
+      "elapsedMs": 2826,
+      "concurrency": 1,
+      "peak": 1,
+      "handoffs": 18,
+      "denied": 0,
+      "held": 0,
+      "restored": 0,
+      "completedDuringReview": 0,
+      "orders": 12,
+      "cost": 2745,
+      "ceiling": 4800,
+      "cloudLeases": 0,
+      "workload": "[\"fixture\",\"feasible\",4800,\"review\",\"off\",false,[]]",
+      "recorded": true
+    },
+    {
+      "id": "Parallel fixture",
+      "mode": "fixture",
+      "fixture": "feasible",
+      "status": "SUCCESS",
+      "elapsedMs": 2021,
+      "concurrency": 3,
+      "peak": 3,
+      "handoffs": 18,
+      "denied": 0,
+      "held": 0,
+      "restored": 0,
+      "completedDuringReview": 0,
+      "orders": 12,
+      "cost": 2745,
+      "ceiling": 4800,
+      "cloudLeases": 0,
+      "workload": "[\"fixture\",\"feasible\",4800,\"review\",\"off\",false,[]]",
+      "recorded": true
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+import { expect, test } from '@playwright/test'
+
+test('reviews a held handoff while independent work advances and keeps the result visible',async ({page})=>{
+  await page.goto('/#fulfilment')
+  await page.getByText('Mission and team builder',{exact:true}).click()
+  await page.getByLabel('Synthetic communication case').selectOption('pressure')
+  await page.getByRole('button',{name:'Run experiment',exact:true}).click()
+  const review=page.getByRole('region',{name:'Held communication'})
+  await expect(review).toContainText('Waiting for handoff: trials.')
+  await page.getByRole('group',{name:'Experiment evidence'}).getByRole('button',{name:'Execution journal'}).click()
+  await expect(page.locator('.fx-log')).toContainText('tool → costing')
+  await expect(page.locator('.fx-log')).not.toContainText('tool → trials')
+  await review.getByRole('button',{name:'Release verified reference'}).click()
+  await expect(page.getByRole('region',{name:'Validated outcome'})).toContainText('12 / 12 orders')
+  await expect(page.getByRole('region',{name:'Held communication'})).toHaveCount(0)
+  await expect(page.locator('.fx-inspect')).toContainText('Communication · released')
+  await page.setViewportSize({width:390,height:844})
+  await page.getByRole('button',{name:'Worker list',exact:true}).click()
+  await expect(page.locator('.fx-worker-roster button')).toHaveCount(10)
+  await page.locator('.fx-worker-roster').getByRole('button',{name:/Allocation Optimizer/}).click()
+  await expect(page.locator('.fx-inspect')).toContainText('Allocation Optimizer')
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth > innerWidth)).toBe(false)
+})

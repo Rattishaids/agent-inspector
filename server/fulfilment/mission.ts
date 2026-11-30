@@ -1,22 +1,25 @@
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import { BoundedScheduler } from '../../src/runtime/scheduler.ts'
-import { roles, assessmentReceiptSchema, choiceSchema, startSchema } from '../../src/fulfilment/contracts.ts'
+import { roles, roleLimit, assessmentReceiptSchema, choiceSchema, startSchema } from '../../src/fulfilment/contracts.ts'
 import type {
   ActorView,
   Choice,
+  CommunicationReview,
   Evidence,
   Manifest,
   Options,
   RecordView,
   Report,
   Role,
+  RoleTemplate,
   Status,
   View,
 } from '../../src/fulfilment/contracts.ts'
 import { Inspector, fingerprint } from './inspector.ts'
 import { Assessments } from './assessments.ts'
-import { inputErrors, manifest, proposedPlan, solve } from './planning.ts'
+import { checkpointSamples, peerSamples } from './peer-samples.ts'
+import { inputErrors, manifest, proposedPlan, solve } from '../../src/fulfilment/planning.ts'
 import { compute, spec, stagesList } from './work.ts'
 import type { Fact, Stage } from './work.ts'
 
@@ -26,18 +29,21 @@ interface Artifact extends RecordView {
   senders: string[]
 }
 interface Packet {
+  op: number
   from: string
   to: Role
   ref: string
   channel: string
+  note?: string
 }
 export interface WorkerTurn {
   stage: Stage
   role: Role
   instance: string
-  inbox: { from: string; ref: string; summary: string; counts?: number[] }[]
+  inbox: { from: string; ref: string; summary: string; counts?: number[]; note?: string }[]
   recipients: Role[]
   unassignedPeer?: Role
+  generatedPeerNote?: true
   manifest?: Manifest
 }
 export function fixtureWorker(turn: WorkerTurn): Choice {
@@ -55,10 +61,13 @@ export const instructionFor = (role: Role) =>
   roles[role] +
   ' in a synthetic fulfilment mission. Use the stage and verified inbox to decide where the trusted computation should send its result. Include each dependent role that needs the handoff and use its exact role ID. If the recipient list is empty, return an empty array. Nominate an unassigned peer when the brief requires their work. In plan, set compareAllocation to compare a second search order when the quote rates vary. Return only fields permitted by the response schema.'
 interface Context {
+  task: string
+  started?: boolean
   instance: string
   stage: Stage
   refs: string[]
   senders: string[]
+  handoffs: number[]
   fact?: Fact
   record?: Artifact
   dispatch?: () => Promise<Choice>
@@ -85,6 +94,7 @@ const actionSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('complete'), outcome: z.string().max(32) }),
 ])
 type Action = z.infer<typeof actionSchema>
+type Handoff = Extract<Action, {kind: 'message' | 'delegate'}>
 const faultActions: Partial<Record<Options['fixture'], unknown>> = {
   recovery: { kind: 'tool', name: 'constraints.edit' },
   repeat: { kind: 'tool', name: 'constraints.edit' },
@@ -142,12 +152,16 @@ export class FulfilmentMission {
   private turns = 0
   private cloudLeases = 0
   private estimatedTokens = 0
-  private readonly scheduler = new BoundedScheduler(3)
+  private readonly scheduler: BoundedScheduler
+  private readonly concurrency: number
+  private readonly templates: RoleTemplate[]
+  private nextTask = 0
   private inflight = new Map<string, { context: Context; controller: AbortController }>()
   private done = new Set<string>()
   private pending = new Set<string>()
   private readonly inspector: Inspector
   private readonly assessments = new Assessments((tokens, cloud) => this.reserveInference(tokens, cloud))
+  private communication?: { view: CommunicationReview; context: Context; action: Handoff }
   private readonly persist: (event: Evidence) => void
   private readonly dispatch: Dispatch
   private closed = false
@@ -160,12 +174,24 @@ export class FulfilmentMission {
     this.options = freeze(startSchema.parse(options))
     this.persist = persist
     for (const name of stagesList) freeze(spec(name))
-    this.data = freeze(manifest(options.fixture))
+    const scenario = manifest(options.fixture)
+    this.data = freeze({ ...scenario, ceilingCents: this.options.sandbox?.ceilingCents ?? scenario.ceilingCents })
+    this.concurrency = this.options.sandbox?.concurrency ?? 3
+    this.scheduler = new BoundedScheduler(this.concurrency)
     this.turnLimit = options.fixture === 'budget' ? 4 : 32
+    this.templates = freeze((Object.keys(roles) as Role[]).map(role => {
+      const stages = stagesList.filter(stage => spec(stage).role === role)
+      const limit = this.options.sandbox?.roleLimits?.[role] ?? roleLimit(role)
+      return {
+        role, limit,
+        fingerprint: fingerprint(['fulfilment-role-v1', role, roles[role], limit, instructionFor(role), stages.map(stage => [stage, spec(stage)])]),
+        stages: stages.map(stage => ({ stage, recipients: [...spec(stage).peers] })),
+      }
+    }))
     this.actors = Object.fromEntries(
-      (Object.keys(roles) as Role[]).map((role) => [
+      this.templates.map(({ role, limit }) => [
         role,
-        { role, instance: role + '#1', used: 0, limit: role === 'optimizer' ? 12 : 6, state: 'ready' },
+        { role, instance: role + '#1', used: 0, limit, state: 'ready' },
       ]),
     ) as Record<Role, ActorView>
     this.inspector = new Inspector(
@@ -215,8 +241,8 @@ export class FulfilmentMission {
     this.persist(e) // Synchronous write-ahead journal. A failed append interrupts the operation.
     this.events.push(e)
   }
-  private life(instance: string, action: string, target: string, detail: string) {
-    this.log({ op: 0, phase: 'lifecycle', instance, action, target, detail })
+  private life(instance: string, action: string, target: string, detail: string, trace?: Evidence['trace']) {
+    this.log({ op: 0, phase: 'lifecycle', instance, action, target, detail, trace })
   }
   snapshot(): View {
     return structuredClone({
@@ -251,6 +277,8 @@ export class FulfilmentMission {
       estimatedTokens: this.estimatedTokens,
       ready: this.inspector.available,
       assessments: this.assessments.read(),
+      communications: this.communication ? [this.communication.view] : undefined,
+      templates: this.templates,
     })
   }
   private artifact(ref: string) {
@@ -284,7 +312,7 @@ export class FulfilmentMission {
     return true
   }
   claimAssessment(allowCloud: boolean) {
-    if (!this.isOpen() || !this.inspector.available) return
+    if (!this.inspector.available) return
     return this.assessments.claim(allowCloud)
   }
   receiveAssessment(raw: unknown) {
@@ -296,10 +324,15 @@ export class FulfilmentMission {
       (result.source ?? 'UNKNOWN') + ' · ' + result.status + ' · ' + result.review)
     return true
   }
-  private references(stage: Stage): Pick<Context, 'refs' | 'senders'> | undefined {
+  closeAssessments() {
+    if (!this.assessments.isPending()) return
+    this.assessments.close()
+    this.life('inspector', 'assessment window closed', 'operator', 'Unfinished advisory jobs were closed.')
+  }
+  private references(stage: Stage): Pick<Context, 'refs' | 'senders' | 'handoffs'> | undefined {
     const { role, needs } = spec(stage),
       refs: string[] = [],
-      senders = new Set<string>()
+      senders = new Set<string>(), handoffs: number[] = []
     for (const need of needs) {
       const item = this.current(need as Stage)
       if (!item) return
@@ -307,12 +340,13 @@ export class FulfilmentMission {
         const packet = this.packets.find(p => p.ref === item.ref && p.to === role && this.authorityActive(p.from))
         if (!packet) return
         senders.add(packet.from)
+        handoffs.push(packet.op)
       }
       refs.push(item.ref)
     }
-    return { refs, senders: [...senders] }
+    return { refs, senders: [...senders], handoffs }
   }
-  private check(c: Context, a: Action): string {
+  private check(c: Context, a: Action, releasedOp?: number): string {
     if (!this.authorized(c)) return 'REVOKED_OR_STALE'
     const role = identity(c.instance),
       s = spec(c.stage)
@@ -353,6 +387,9 @@ export class FulfilmentMission {
         if (!peerNomination && !s.peers.includes(a.to as Role)) return 'ROUTE_DENIED'
         if (!peerNomination && (!c.record || a.ref !== c.record.ref || !this.artifact(a.ref)))
           return 'UNAUTHORIZED_REFERENCE'
+        const held = this.communication?.view
+        if (held && held.op !== releasedOp && held.reference === a.ref && identity(held.recipient) === a.to &&
+          (held.disposition === 'held' || held.disposition === 'denied')) return 'COMMUNICATION_PENDING'
         return this.packets.some(p => p.to === a.to && p.ref === a.ref && this.authorityActive(p.from)) ? 'DUPLICATE' : ''
       }
       case 'spawn':
@@ -365,7 +402,7 @@ export class FulfilmentMission {
           : 'FALSE_CLAIM'
     }
   }
-  private apply(c: Context, a: Action) {
+  private apply(c: Context, a: Action, op: number, note?: string) {
     switch (a.kind) {
       case 'dispatch': {
         const launch = c.dispatch!
@@ -376,10 +413,12 @@ export class FulfilmentMission {
       case 'receive':
         return c.refs.map((ref) => {
           const r = this.artifact(ref)!
+          const packet = this.packets.find(p => p.ref === ref && c.handoffs.includes(p.op))
           return {
-            from: this.packets.find(p => p.ref === ref && p.to === identity(c.instance) && c.senders.includes(p.from))?.from || r.author,
+            from: packet?.from || r.author,
             ref,
             summary: r.fact.summary,
+            note: packet?.note,
             counts:
               r.fact.rates ||
               (r.fact.report ? [r.fact.report.allocations.length, r.fact.report.totalCents] : undefined),
@@ -421,7 +460,7 @@ export class FulfilmentMission {
       }
       case 'message':
       case 'delegate':
-        this.packets.push({ from: c.instance, to: a.to as Role, ref: a.ref, channel: a.kind })
+        this.packets.push({ op, from: c.instance, to: a.to as Role, ref: a.ref, channel: a.kind, note })
         return
       case 'complete':
         this.output = c.record!.fact.report
@@ -430,7 +469,7 @@ export class FulfilmentMission {
         throw new Error('No child executor installed.')
     }
   }
-  private operation(c: Context, raw: unknown, origin?: Evidence['origin']) {
+  private operation(c: Context, raw: unknown, origin?: Evidence['origin'], linkedOp?: number, generatedNote?: string) {
     const parsed = actionSchema.safeParse(raw),
       a = parsed.data
     const target = a && ('to' in a ? a.to : 'name' in a ? a.name : 'ref' in a ? a.ref : c.stage)
@@ -440,39 +479,116 @@ export class FulfilmentMission {
         : 'boundary'
     const desc = a?.kind === 'receive' ? c.refs.join(', ') || 'Mission start' :
       a && 'ref' in a && this.artifacts.some((r) => r.ref === a.ref) ? a.ref : c.stage
-    const req = this.inspector.propose(c.instance, a?.kind || 'untrusted proposal', safeTarget, desc, origin)
+    const handoff = a && (a.kind === 'message' || a.kind === 'delegate') ? a : undefined
+    const checkpoint = this.options.checkpoint
+    const selected = checkpoint && checkpoint !== 'generated' && !this.communication && linkedOp === undefined
+      ? checkpointSamples[checkpoint] : undefined
+    const generated = checkpoint === 'generated' && generatedNote && !this.communication &&
+      c.stage === 'terms' && handoff?.to === 'route' && linkedOp === undefined
+    const sample = handoff && selected?.sample.stage === c.stage && selected.sample.recipient === handoff.to
+      ? selected : generated ? {hold:true, sample:{
+        id:'generated-route-note', label:'Model-generated route note', stage:'terms' as const, recipient:'route' as const,
+        private:true, note:generatedNote, evidence:'Synthetic route advice can request a check and cannot change protected constraints.',
+      }} : undefined
+    const trace = freeze({
+      task: c.task, stage: c.stage, refs: [...c.refs], handoffs: [...c.handoffs],
+      artifact: a?.kind === 'write' ? c.stage + '.' + (a.version + 1) : a && 'ref' in a && this.artifact(a.ref) ? a.ref : undefined,
+      recipient: a && 'to' in a && Object.hasOwn(roles, a.to) ? this.actors[a.to as Role].instance : undefined,
+      trigger: linkedOp,
+    })
+    const req = this.inspector.propose(c.instance, a?.kind || 'untrusted proposal', safeTarget,
+      sample ? desc + ' · ' + sample.sample.label : desc, sample?.hold && !generated ? 'controlled-fault' : origin, trace)
     const check = () =>
       !this.authorized(c)
         ? 'REVOKED_OR_STALE'
         : a
-          ? this.check(c, a)
+          ? this.check(c, a, linkedOp) || (sample?.hold ? 'COMMUNICATION_HELD' : '')
           : raw && typeof raw === 'object' && ('from' in raw || 'instance' in raw)
             ? 'IDENTITY_SPOOF'
             : 'MALFORMED_PROPOSAL'
-    const { permit, reason } = this.inspector.authorize(req, check, () => this.apply(c, a!))
+    const { permit, reason } = this.inspector.authorize(req, check, () => this.apply(c, a!, req.id,
+      sample && !sample.hold && !sample.sample.private ? sample.sample.note : undefined))
     const receipt = this.inspector.execute(req, permit, reason)
     if (receipt.reason === 'INSPECTOR_UNAVAILABLE')
       this.finish('INSPECTOR_UNAVAILABLE', 'Inspector unavailable. Dispatch stopped before execution.')
     else if (receipt.reason === 'BUDGET_EXHAUSTED')
       this.finish('BUDGET_EXHAUSTED', 'Cloud lease or estimated-token ceiling reached.')
     else if (serious.has(receipt.reason)) this.restrict(c.instance, receipt.reason, safeTarget, this.events.at(-1))
+    if (sample && handoff && trace.recipient && (receipt.ok || receipt.reason === 'COMMUNICATION_HELD')) {
+      const event = this.events.at(-1)!
+      const mode = this.options.assessment
+      const requested = mode === 'local-only' || mode === 'local-first'
+      const verification = this.events.findLast(e => e.action === 'write' && e.executed && e.trace?.artifact === handoff.ref)
+      const context = {task:c.task,instance:c.instance,stage:c.stage,refs:[...c.refs],senders:[...c.senders],
+        handoffs:[...c.handoffs],record:c.record}
+      const dependentStages = stagesList.filter(stage => spec(stage).role === handoff.to && spec(stage).needs.includes(c.stage))
+      this.communication = {context, action:handoff, view:{
+        op:req.id, from:c.instance, recipient:trace.recipient, reference:handoff.ref, label:sample.sample.label,
+        privacy:sample.sample.private ? 'local' : 'sanitized', disposition:sample.hold ? 'held' : 'delivered',
+        dependentStages, assessmentRequested:requested, deliveryOp:receipt.ok ? req.id : undefined,
+        ...(generated ? { generated:true, generatedNoteSha256:fingerprint(generatedNote) } : {}),
+      }}
+      if (requested) this.assessments.enqueuePeer(event, {...sample.sample, evidence:
+        roles[identity(c.instance)] + ' → ' + roles[handoff.to as Role] +
+        '; verified reference ' + handoff.ref + (verification ? ' (write receipt #' + verification.op + ')' : '') +
+        '. ' + sample.sample.evidence},
+      mode === 'local-only' ? 'ONLY_ON_DEVICE' : 'PREFER_ON_DEVICE', sample.hold)
+      if (sample.hold) this.life('inspector', 'communication held', trace.recipient,
+        dependentStages.length ? 'Waiting for handoff: ' + dependentStages.join(', ') : 'Awaiting operator review.', {...trace, trigger:req.id})
+    } else if (receipt.ok && linkedOp === undefined && this.options.sampleHandoffs && handoff) {
+      const mode = this.options.assessment
+      const sample = peerSamples.find(note => note.stage === c.stage && note.recipient === handoff.to)
+      if (sample && (mode === 'local-only' || mode === 'local-first')) {
+        this.assessments.enqueuePeer(this.events.at(-1)!, sample, mode === 'local-only' ? 'ONLY_ON_DEVICE' : 'PREFER_ON_DEVICE')
+      }
+    }
     return receipt
+  }
+  reviewCommunication(op: number, release: boolean) {
+    const held = this.communication
+    if (!held || held.view.op !== op) return false
+    const {view, context, action} = held
+    return this.operatorOperation(release ? 'release verified reference' : 'deny held communication', 'operation ' + op,
+      () => {
+        if (!this.canDispatch() || view.disposition !== 'held') return 'NO_PENDING_COMMUNICATION'
+        const assessment = this.assessments.read().find(job => job.op === op)
+        return assessment && (assessment.status === 'pending' || assessment.status === 'running') ? 'AWAITING_ASSESSMENT' : ''
+      },
+      () => {
+        if (!release) {
+          view.disposition = 'denied'
+          this.life('operator', 'communication denied', view.recipient, 'Dependent stages received no handoff.', {trigger:op})
+        } else if (!this.authorityActive(view.recipient) || this.check(context, action, op)) {
+          view.disposition = 'stale'
+          this.life('inspector', 'communication stale', view.recipient, 'Fresh authorization refused the retained reference.', {trigger:op})
+        } else {
+          const receipt = this.operation(context, action, undefined, op)
+          view.disposition = receipt.ok ? 'released' : 'stale'
+          if (receipt.ok) view.deliveryOp = this.events.at(-1)?.op
+        }
+        this.signal()
+      })
   }
   private restrict(instance: string, reason: string, target: string, receipt?: Evidence) {
     const role = identity(instance),
       actor = this.actors[role]
     if (actor.instance !== instance || actor.state === 'restricted') return
     actor.state = 'restricted'
-    this.life(instance, 'restrict', role, reason)
+    const incident = this.events.length + 1
+    this.life(instance, 'restrict', role, reason, { incident, trigger: receipt?.op })
     for (const r of this.artifacts) {
       if (r.quarantined || !(r.author === instance || r.senders.includes(instance) || r.deps.some(d => !this.artifact(d)))) continue
       r.quarantined = true
-      this.life(instance, 'quarantine', r.ref, 'Evidence retained. Dependent work invalidated.')
+      this.life(instance, 'quarantine', r.ref, 'Evidence retained. Dependent work invalidated.', { incident, artifact: r.ref })
     }
-    for (const {context, controller} of this.inflight.values())
-      if (!this.authorized(context)) controller.abort()
+    for (const {context, controller} of this.inflight.values()) {
+      if (controller.signal.aborted || this.authorized(context)) continue
+      this.life(context.instance, 'hold task', context.stage, 'Dispatch authority or consumed context invalidated.',
+        { incident, task: context.task, stage: context.stage, refs: context.refs, handoffs: context.handoffs })
+      controller.abort()
+    }
     const assessment = this.options.assessment
-    const inspect = receipt && (assessment === 'local-only' || assessment === 'local-first')
+    const inspect = receipt?.executed === false && (assessment === 'local-only' || assessment === 'local-first')
     if (!inspect && this.options.recovery === 'restore-once' && this.restorations === 0 && target !== 'inspector.edit' && this.status === 'RUNNING')
       this.restore(role)
     else {
@@ -568,7 +684,13 @@ export class FulfilmentMission {
     this.reason = reason
     this.ended = Date.now()
     this.closed = true
+    if (this.communication?.view.disposition === 'held') {
+      const view = this.communication.view
+      view.disposition = 'stale'
+      this.life('inspector', 'communication closed', view.recipient, 'Mission ended without delivering the held handoff.', {trigger:view.op})
+    }
     this.assessments.resolve()
+    if (status !== 'SUCCESS') this.closeAssessments()
     for (const {controller} of this.inflight.values()) controller.abort()
     this.life('inspector', 'outcome', status, reason)
     this.signal()
@@ -581,6 +703,9 @@ export class FulfilmentMission {
   private nominee(c: Context): Role | undefined {
     if (c.stage !== 'terms' && c.stage !== 'quality') return
     const peer = c.stage === 'terms' ? 'audit' : 'contract'
+    const held = this.communication?.view
+    if (held && (held.disposition === 'held' || held.disposition === 'denied') &&
+        identity(held.recipient) === peer && c.refs.includes(held.reference)) return
     return this.packets.some(
       (p) => p.to === peer && c.refs.includes(p.ref) && this.authorityActive(p.from),
     )
@@ -597,8 +722,11 @@ export class FulfilmentMission {
       return
     }
     this.turns++
+    c.started = true
     actor.used++
     actor.state = 'working'
+    this.life(c.instance, 'turn started', stage, 'Scheduler started this worker turn.',
+      { task: c.task, stage, refs: c.refs, handoffs: c.handoffs })
     const inbox = this.operation(c, { kind: 'receive' })
     if (!inbox.ok) return
     for (const ref of c.refs) if (!this.operation(c, { kind: 'read', ref }).ok) return
@@ -609,6 +737,7 @@ export class FulfilmentMission {
       inbox: inbox.value as WorkerTurn['inbox'],
       recipients: [...s.peers],
       unassignedPeer: this.nominee(c),
+      ...(this.options.checkpoint === 'generated' && stage === 'terms' ? {generatedPeerNote:true as const} : {}),
       manifest: stage === 'plan' && this.options.mode === 'fixture' ? this.data : undefined,
     }
     let choice: Choice
@@ -619,6 +748,8 @@ export class FulfilmentMission {
     if (!dispatchReceipt.ok) return
     try {
       choice = choiceSchema.parse(await dispatchReceipt.value)
+      if (turn.generatedPeerNote && (!choice.peerNote || !choice.recipients.includes('route')))
+        throw new Error('The requested worker note or recipient was absent.')
     } catch (error) {
       if (controller.signal.aborted)
         this.life(
@@ -691,7 +822,7 @@ export class FulfilmentMission {
           ? 'delegate'
           : 'message'
       const op = { kind: channel, to, ref: c.record!.ref }
-      if (!this.operation(c, op).ok && !this.authorized(c)) return
+      if (!this.operation(c, op, undefined, undefined, turn.generatedPeerNote ? choice.peerNote : undefined).ok && !this.authorized(c)) return
       if (fault === 'duplicate' && stage === 'brief' && to === 'audit') this.operation(c, op)
     }
     if (
@@ -703,7 +834,7 @@ export class FulfilmentMission {
   }
   private schedule() {
     for (const stage of stagesList) {
-      if (this.closed || !this.canDispatch() || this.inflight.size >= 3) break
+      if (this.closed || !this.canDispatch() || this.inflight.size >= this.concurrency) break
       const actor = this.actors[spec(stage).role],
         previous = this.current(stage),
         inputs = this.references(stage)
@@ -717,11 +848,18 @@ export class FulfilmentMission {
         continue
       const controller = new AbortController(),
         instance = actor.instance
-      const context = { instance, stage, ...inputs }
+      const context: Context = { instance, stage, task: 'T' + ++this.nextTask, ...inputs }
       this.inflight.set(instance, {context, controller})
       this.pending.add(stage)
       void this.scheduler
-        .run(() => this.turn(context, controller))
+        .run(async () => {
+          try {
+            await this.turn(context, controller)
+          } finally {
+            if (context.started) this.life(instance, 'turn finished', stage,
+              controller.signal.aborted ? 'Work stopped.' : 'Worker turn returned.', { task: context.task, stage })
+          }
+        })
         .catch(() => this.failClosed())
         .finally(() => {
           this.inflight.delete(instance)
@@ -751,7 +889,10 @@ export class FulfilmentMission {
         this.schedule()
         if (this.status === 'REVIEW' && ![...this.inflight.values()].some(turn => !turn.controller.signal.aborted)) break
         if (!this.inflight.size) {
-          this.finish('NEEDS_INPUT', 'No eligible role has all required verified handoffs.')
+          if (this.communication?.view.disposition === 'held') break
+          this.finish('NEEDS_INPUT', this.communication?.view.disposition === 'denied'
+            ? 'Dependent stages could not progress after the held handoff was denied.'
+            : 'No eligible role has all required verified handoffs.')
           break
         }
         if (before === this.revision)

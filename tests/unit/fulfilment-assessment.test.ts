@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { Assessments } from '../../server/fulfilment/assessments'
 import { FulfilmentMission, fixtureWorker } from '../../server/fulfilment/mission'
 import type { Evidence } from '../../src/fulfilment/contracts'
+import { assessmentLeaseMs, parseAssessment } from '../../src/fulfilment/assessmentPolicy'
+import { AssessmentDeadlineError, withAssessmentDeadline } from '../../src/fulfilment/assessmentDeadline'
 
 const denial = {
   seq:1, at:0, op:3, phase:'receipt', instance:'optimizer#1', action:'tool',
@@ -71,7 +73,36 @@ describe('Inspector-owned semantic assessment', ()=>{
     expect(queue.awaitingReview('optimizer#1')).toBe(true)
     clock = 140000
     expect(queue.awaitingReview('optimizer#1')).toBe(false)
-    expect(queue.read()[0]).toMatchObject({ status: 'failed', review: 'REVIEW' })
+    expect(queue.read()[0]).toMatchObject({ status: 'failed', review: 'REVIEW', failure:'unclaimed' })
     expect(queue.claim(false)).toBeUndefined()
+  })
+
+  it('starts the execution window at claim and rejects late responses', () => {
+    let clock = 0
+    const queue = new Assessments(() => true, () => clock)
+    queue.enqueue(denial, 'ONLY_ON_DEVICE')
+    clock = 139_999
+    const lease = queue.claim(false)!
+    expect(lease.validForMs).toBe(assessmentLeaseMs)
+    clock += 120_000
+    expect(queue.receive({key:lease.key,source:'ON_DEVICE',latencyMs:120_000,result:parseAssessment(
+      '{"classification":"unauthorized-instruction","recommendation":"review","uncertainty":"low"}',
+    )})?.status).toBe('complete')
+    queue.enqueue({...denial,op:5}, 'ONLY_ON_DEVICE')
+    const late = queue.claim(false)!
+    clock += late.validForMs
+    expect(queue.receive({key:late.key,source:'ON_DEVICE',latencyMs:1})).toBeUndefined()
+    expect(queue.read().at(-1)).toMatchObject({status:'failed',failure:'expired'})
+  })
+
+  it('releases the browser deadline while signalling cancellation to the queued request', async () => {
+    let signal: AbortSignal | undefined
+    const request = withAssessmentDeadline(value => {
+      signal = value
+      return new Promise(() => {})
+    }, 1)
+    await expect(request).rejects.toBeInstanceOf(AssessmentDeadlineError)
+    expect(signal?.aborted).toBe(true)
+    expect(() => parseAssessment(JSON.stringify(result))).toThrow('uncertainty')
   })
 })

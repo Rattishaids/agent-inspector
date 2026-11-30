@@ -1,4 +1,4 @@
-import type { Manifest, Options, Line, Report } from '../../src/fulfilment/contracts.ts'
+import type { Manifest, Options, Line, Report } from './contracts.ts'
 
 export function manifest(fixture: Options['fixture']): Manifest {
   const products = ['lamp', 'mat', 'tray']

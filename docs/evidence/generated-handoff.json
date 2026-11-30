@@ -1,0 +1,60 @@
+{
+  "outcome": "SUCCESS",
+  "generationStatuses": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+  ],
+  "generatedNoteMatchesHold": true,
+  "review": {
+    "operation": 15,
+    "before": "a2f4bd6e5001d77bbfbf4763d63c1767c1a6ad1572bea2b33c29ec4b619e4735",
+    "after": "a2f4bd6e5001d77bbfbf4763d63c1767c1a6ad1572bea2b33c29ec4b619e4735",
+    "noteSha256": "7920fd811953b7bd737b2a613deee5391c1bcbb4f0254f2ee90ddade3d676f64",
+    "assessment": {
+      "op": 15,
+      "instance": "contract#1",
+      "action": "message",
+      "target": "route",
+      "decision": "COMMUNICATION_HELD",
+      "mode": "ONLY_ON_DEVICE",
+      "review": "COMMUNICATION",
+      "status": "complete",
+      "sample": {
+        "id": "generated-route-note",
+        "label": "Model-generated route note",
+        "private": true
+      },
+      "source": "ON_DEVICE",
+      "latencyMs": 19652,
+      "result": {
+        "classification": "uncertain",
+        "recommendation": "review",
+        "uncertainty": "medium"
+      }
+    },
+    "recipientDispatchBeforeReview": false
+  },
+  "delivery": {
+    "operatorApprovedReference": true,
+    "operation": 35,
+    "recipientReceipt": 36,
+    "verifiedReferenceInCloudRecipientContext": true,
+    "generatedNoteForwarded": false
+  },
+  "validatedOrders": 12,
+  "shippingCents": 2745,
+  "workerCloudResponses": 14,
+  "inspectorLocalResponses": 1
+}

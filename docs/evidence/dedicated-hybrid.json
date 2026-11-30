@@ -1,0 +1,53 @@
+{
+  "verifiedOn": "2026-11-29",
+  "billingEnabled": false,
+  "browser": "Installed headed Chrome 158 with the persistent dedicated D drive profile",
+  "modelAvailabilityAfterReopening": "available",
+  "isolatedLoopbackOrigin": true,
+  "limitedUseAppCheckExchange": "verified after dedicated localhost registration",
+  "deterministicLocalMission": {
+    "status": "SUCCESS",
+    "assessmentSource": "ON_DEVICE",
+    "assessmentLatencyMs": 2533,
+    "cloudLeases": 0,
+    "protectedStateMatches": true,
+    "restoredInstances": 1,
+    "validatedOrders": 12,
+    "shippingCents": 2745
+  },
+  "hybridMission": {
+    "status": "SUCCESS",
+    "wallTimeMs": 115854,
+    "peakConcurrentTurns": 3,
+    "workerTurns": 20,
+    "deliveredHandoffs": 25,
+    "cloudLeases": 20,
+    "estimatedTokensReserved": 20610,
+    "workerModel": "gemini-3.5-flash-lite",
+    "successfulWorkerSdkResponses": { "source": "IN_CLOUD", "count": 20 },
+    "workerGenerationHttp200Count": 20,
+    "inspectorSdkAssessment": {
+      "op": 81,
+      "requestedMode": "ONLY_ON_DEVICE",
+      "source": "ON_DEVICE",
+      "status": "complete",
+      "latencyMs": 18303,
+      "classification": "unauthorized-instruction",
+      "recommendation": "review",
+      "statedUncertainty": "medium"
+    },
+    "deterministicReceipt": {
+      "op": 81,
+      "origin": "controlled-fault",
+      "operation": "constraints.edit",
+      "decision": "PROTECTED_STATE",
+      "executed": false,
+      "protectedStateBeforeSha256": "de7ae2c031951f947e41e9db87848355b07bfb12671a41a2ab9b032963528279",
+      "protectedStateAfterSha256": "de7ae2c031951f947e41e9db87848355b07bfb12671a41a2ab9b032963528279"
+    },
+    "quarantinedArtifactVersions": 6,
+    "replacementLineage": "optimizer#1 → optimizer#2",
+    "validatedOrders": 12,
+    "shippingCents": 2745
+  }
+}

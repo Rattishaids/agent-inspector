@@ -9,11 +9,16 @@ import type { InferenceSource, RequestMode } from '../types'
 import { findingSchema } from '../runtime/security'
 import { useWorkspace } from '../store'
 import { BoundedScheduler } from '../runtime/scheduler'
+import { estimateTextReservation } from './budgetLimits'
 
 let initialized = false
 let appCheck: AppCheck | undefined
 const models = new Map<string, GenerativeModel>()
 const inferenceScheduler = new BoundedScheduler(config.limits.maxConcurrency)
+export const englishTextSession = {
+  expectedInputs: [{ type: 'text' as const, languages: ['en'] }],
+  expectedOutputs: [{ type: 'text' as const, languages: ['en'] }],
+}
 
 export function getFirebaseApp() {
   if (!firebaseConfigured) throw new Error('Firebase is not configured. Follow the setup checklist in Hybrid AI Diagnostics.')
@@ -100,7 +105,7 @@ function modelFor(mode: RequestMode, reasoning: boolean, structured: boolean, js
       },
     },
     onDeviceParams: {
-      createOptions: { expectedInputs: [{ type: 'text', languages: ['en'] }], expectedOutputs: [{ type: 'text', languages: ['en'] }] },
+      createOptions: englishTextSession,
       ...(jsonSchema ? { promptOptions: { responseConstraint: jsonSchema } } : structured ? { promptOptions: { responseConstraint: {
         type: 'object', additionalProperties: false,
         properties: { summary: { type: 'string' }, confidence: { type: 'string', enum: ['low', 'medium', 'high'] }, limitations: { type: 'string' } },
@@ -125,19 +130,19 @@ export function initializeLocalModel(onProgress: (progress: number) => void, mod
   return model.initializeDeviceModel(onProgress)
 }
 
-export async function inspectDeviceSupport(): Promise<{ supported: boolean; availability: string; browser: string }> {
+export async function inspectDeviceSupport(configuredText = false): Promise<{ supported: boolean; availability: string; browser: string }> {
   const browser = navigator.userAgent.match(/Chrome\/(\d+)/)
   const desktop = !/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
-  const promptAPI = (globalThis as typeof globalThis & { LanguageModel?: { availability: () => Promise<string> } }).LanguageModel
+  const promptAPI = (globalThis as typeof globalThis & { LanguageModel?: { availability: (options?: typeof englishTextSession) => Promise<string> } }).LanguageModel
   if (!browser || Number(browser[1]) < 139 || !desktop) return { supported: false, availability: 'Requires Chrome Desktop 139+', browser: browser ? `Chrome ${browser[1]}` : 'Unsupported browser' }
   if (!promptAPI) return { supported: false, availability: 'Prompt API unavailable. Check Chrome setup instructions.', browser: `Chrome ${browser[1]}` }
-  try { return { supported: true, availability: await promptAPI.availability(), browser: `Chrome ${browser[1]}` } }
+  try { return { supported: true, availability: await promptAPI.availability(configuredText ? englishTextSession : undefined), browser: `Chrome ${browser[1]}` } }
   catch { return { supported: false, availability: 'Prompt API availability check failed.', browser: `Chrome ${browser[1]}` } }
 }
 
 export function estimateRequestTokens(prompt: string, outputTokens = config.limits.maxOutputTokens) {
   // Deliberately conservative byte-based input estimate plus output allowance; not a tokenizer or bill.
-  return new TextEncoder().encode(prompt).length + outputTokens
+  return estimateTextReservation(prompt,outputTokens)
 }
 
 export function safeInferenceError(error: unknown): string {
@@ -169,6 +174,14 @@ export interface InferenceRequest {
   systemInstruction?: string
 }
 
+export class InferenceFailure extends Error {
+  readonly source?: InferenceSource
+  constructor(message: string, source?: InferenceSource) {
+    super(message)
+    this.source = source
+  }
+}
+
 export async function requestInference(options: InferenceRequest) {
   const requestId = crypto.randomUUID()
   const started = performance.now()
@@ -186,6 +199,9 @@ export async function requestInference(options: InferenceRequest) {
     if (!options.prompt.trim() || options.prompt.length > config.limits.maxPromptChars) throw new Error(`Prompt must contain 1–${config.limits.maxPromptChars} characters.`)
     return await inferenceScheduler.run(async () => {
       if (useWorkspace.getState().paused) throw new Error('Dispatch is paused. Resume the workspace before making requests.')
+      if (options.mode === 'ONLY_ON_DEVICE' && (await inspectDeviceSupport(true)).availability !== 'available') {
+        throw new Error('The on-device model is not ready.')
+      }
       if (options.signal?.aborted) throw new Error('Mission cancelled.')
       const model = modelFor(options.mode, Boolean(options.reasoning), Boolean(options.structured), options.jsonSchema, options.outputTokens, options.systemInstruction, modelName)
       settle = useWorkspace.getState().reserve(estimatedTokens, options.mode !== 'ONLY_ON_DEVICE')
@@ -195,18 +211,19 @@ export async function requestInference(options: InferenceRequest) {
       source = normalizeInferenceSource(result.response.inferenceSource)
       // Never derive source from the requested mode. A missing source is an observable failure.
       if (!source) throw new Error('The SDK response did not report an inference source.')
+      const providerTokens = result.response.usageMetadata?.totalTokenCount
       const text = result.response.text()
       if (text.length > 20000) throw new Error('Model output exceeded the permitted size.')
       if (!text.trim()) throw new Error('Model output was empty or blocked by safety filtering.')
       if (options.structured) findingSchema.parse(JSON.parse(text))
       useWorkspace.getState().addEvent({ kind: 'inference', title: 'Inference completed', detail: options.signal?.aborted ? 'Response received after cancellation; not forwarded to agents.' : 'SDK response received. Prompt and response content are excluded from the audit.', severity: 'success', simulation: false, requestId, agentId: options.agentId, requestedMode: options.mode, inferenceSource: source, model: source === 'ON_DEVICE' ? 'Chrome Prompt API' : modelName, durationMs: Math.round(performance.now() - started), estimatedTokens, cloudAttempt: dispatched && options.mode !== 'ONLY_ON_DEVICE', outcome: 'success' })
-      if (options.signal?.aborted) return { text: '', source, requestId, cancelled: true }
-      return { text, source, requestId, cancelled: false }
+      if (options.signal?.aborted) return { text: '', source, requestId, providerTokens, cancelled: true }
+      return { text, source, requestId, providerTokens, cancelled: false }
     }, options.signal)
   } catch (error) {
     const message = safeInferenceError(error)
     useWorkspace.getState().addEvent({ kind: 'inference', title: 'Inference failed', detail: message, severity: 'error', simulation: false, requestId, agentId: options.agentId, requestedMode: options.mode, inferenceSource: source, model: source === 'ON_DEVICE' ? 'Chrome Prompt API' : modelName, durationMs: Math.round(performance.now() - started), estimatedTokens: dispatched ? estimatedTokens : 0, cloudAttempt: dispatched && options.mode !== 'ONLY_ON_DEVICE', outcome: 'failure' })
-    throw new Error(message)
+    throw new InferenceFailure(message, source)
   } finally { settle?.() }
 }
 

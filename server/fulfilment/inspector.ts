@@ -11,6 +11,7 @@ interface Request {
   target: string
   detail: string
   origin?: Evidence['origin']
+  trace?: Evidence['trace']
 }
 export class Inspector {
   private next = 0
@@ -30,8 +31,8 @@ export class Inspector {
     this.clock = clock
     this.project = project
   }
-  propose(instance: string, action: string, target: string, detail: string, origin?: Evidence['origin']): Request {
-    const req = Object.freeze({ id: ++this.next, instance, action, target, detail, origin })
+  propose(instance: string, action: string, target: string, detail: string, origin?: Evidence['origin'], trace?: Evidence['trace']): Request {
+    const req = Object.freeze({ id: ++this.next, instance, action, target, detail, origin, trace })
     this.log(req, 'proposal', detail)
     this.proposed.add(req)
     return req
@@ -82,7 +83,7 @@ export class Inspector {
     return { ok: true, reason: '', value }
   }
   private log(r: Request, phase: Evidence['phase'], detail: string, extra: Partial<Evidence> = {}) {
-    this.emit({ op: r.id, instance: r.instance, action: r.action, target: r.target, origin: r.origin, phase, detail, ...extra })
+    this.emit({ op: r.id, instance: r.instance, action: r.action, target: r.target, origin: r.origin, trace: r.trace, phase, detail, ...extra })
   }
 }
 export const fingerprint = (value: unknown) =>

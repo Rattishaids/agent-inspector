@@ -1,0 +1,13 @@
+{
+  "readiness": "Chrome model unavailable in this browser",
+  "requestedMode": "ONLY_ON_DEVICE",
+  "source": "UNKNOWN",
+  "status": "failed",
+  "failure": "unavailable",
+  "latencyMs": 86,
+  "observedDuring": "REVIEW",
+  "cloudGenerations": 0,
+  "validatedOrders": 12,
+  "protectedStateMatches": true,
+  "outcome": "SUCCESS"
+}

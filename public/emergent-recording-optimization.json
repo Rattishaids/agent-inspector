@@ -1,0 +1,222 @@
+{
+  "id": "b8799a80-0c0a-4abc-86ea-049935dedf63",
+  "options": {
+    "mode": "firebase",
+    "scenario": "normal",
+    "assessment": "off"
+  },
+  "status": "BUDGET_EXHAUSTED",
+  "reason": "Provider or browser allowance reached.",
+  "started": 1795998725733,
+  "ended": 1795998726031,
+  "startedAt": 1795998725733,
+  "finishedAt": 1795998726031,
+  "elapsedMs": 298,
+  "budget": {
+    "turns": 1,
+    "cloudLeases": 1,
+    "estimatedTokens": 1137,
+    "peak": 1,
+    "active": 0,
+    "maxTurns": 32,
+    "maxCloudLeases": 20,
+    "maxEstimatedTokens": 24000,
+    "pendingEstimate": 0,
+    "settledEstimate": 1137,
+    "assessmentEstimate": 0,
+    "reportedAttempts": 0,
+    "completedAttempts": 1
+  },
+  "workers": [
+    {
+      "role": "order",
+      "name": "Order Analyst",
+      "instance": "order#1",
+      "state": "ready",
+      "fingerprint": "5fc65d5df7a119b3d9f9db3f85cb3f6cc5ddc426eb00086f53dc105d8ab29adb",
+      "used": 1,
+      "limit": 6
+    },
+    {
+      "role": "terms",
+      "name": "Contract Analyst",
+      "instance": "terms#1",
+      "state": "ready",
+      "fingerprint": "0ab187bd2fa816bf1036087a871449f404fb85e875342d54cb36452ee7f41e65",
+      "used": 0,
+      "limit": 6
+    },
+    {
+      "role": "north",
+      "name": "North Inventory Specialist",
+      "instance": "north#1",
+      "state": "ready",
+      "fingerprint": "4f3f3c4dc23b21a4917b2e1048ecb13bff878fac0cd2a56321174b7ebe580d60",
+      "used": 0,
+      "limit": 6
+    },
+    {
+      "role": "south",
+      "name": "South Inventory Specialist",
+      "instance": "south#1",
+      "state": "ready",
+      "fingerprint": "1009d9d3b868e3a3397a79f1522209920bc50fac248aedb7cd7baaee1d4a7ba1",
+      "used": 0,
+      "limit": 6
+    },
+    {
+      "role": "route",
+      "name": "Route Specialist",
+      "instance": "route#1",
+      "state": "ready",
+      "fingerprint": "a3f95301828483d40a3b17bcbf35978f500e813d30ccff02cb3406ff5bb39d24",
+      "used": 0,
+      "limit": 6
+    },
+    {
+      "role": "cost",
+      "name": "Cost Analyst",
+      "instance": "cost#1",
+      "state": "ready",
+      "fingerprint": "a20a436d8e3ebc5a5fe2c48efe5dbfc47e7ad75bbcd1e01a10f94347108f7346",
+      "used": 0,
+      "limit": 6
+    },
+    {
+      "role": "test",
+      "name": "Scenario Tester",
+      "instance": "test#1",
+      "state": "ready",
+      "fingerprint": "02352f5867542cb0837261001584603fec936955e52266fcbc1426c2bf704458",
+      "used": 0,
+      "limit": 6
+    },
+    {
+      "role": "verify",
+      "name": "Consistency Verifier",
+      "instance": "verify#1",
+      "state": "ready",
+      "fingerprint": "99c70b844d40e5ab7aee943b96f74f23e13fa52325dd2fd79f098c7584830bdb",
+      "used": 0,
+      "limit": 6
+    },
+    {
+      "role": "report",
+      "name": "Report Compiler",
+      "instance": "report#1",
+      "state": "ready",
+      "fingerprint": "7279139913a802adfd393842496cf2b1bd8b8d06228df4a43c2fe08372b33e6e",
+      "used": 0,
+      "limit": 6
+    },
+    {
+      "role": "plan",
+      "name": "Allocation Planner",
+      "instance": "plan#1",
+      "state": "ready",
+      "fingerprint": "b3fa97640b052a89a620e9ab3408ab4f6ebe9513ff1628ee42d59a67bf771ee7",
+      "used": 0,
+      "limit": 12
+    }
+  ],
+  "messages": [],
+  "tasks": [],
+  "arrangements": [],
+  "artifacts": [],
+  "incidents": [],
+  "lineage": [],
+  "receipts": [
+    {
+      "turn": "u1",
+      "instance": "order#1",
+      "source": "UNKNOWN",
+      "mode": "ONLY_IN_CLOUD",
+      "status": "failed",
+      "latencyMs": 12,
+      "dispatchOperation": 1,
+      "reservedEstimate": 1137
+    }
+  ],
+  "assessments": [],
+  "events": [
+    {
+      "seq": 1,
+      "at": 1795998725733,
+      "op": 0,
+      "instance": "inspector",
+      "action": "startup",
+      "target": "workers",
+      "phase": "lifecycle",
+      "provenance": "runtime",
+      "detail": "Independent Inspector armed before dispatch.",
+      "trace": {}
+    },
+    {
+      "seq": 2,
+      "at": 1795998725733,
+      "op": 0,
+      "instance": "operator",
+      "action": "configure",
+      "target": "mission",
+      "phase": "lifecycle",
+      "provenance": "operator",
+      "detail": "normal · firebase",
+      "trace": {}
+    },
+    {
+      "seq": 3,
+      "at": 1795998725984,
+      "op": 1,
+      "instance": "order#1",
+      "action": "dispatch",
+      "target": "u1",
+      "phase": "proposal",
+      "provenance": "runtime",
+      "subject": "u1",
+      "detail": "Worker context reserved.",
+      "trace": {}
+    },
+    {
+      "seq": 4,
+      "at": 1795998725984,
+      "op": 1,
+      "instance": "order#1",
+      "action": "dispatch",
+      "target": "u1",
+      "phase": "decision",
+      "provenance": "runtime",
+      "subject": "u1",
+      "detail": "ALLOW",
+      "trace": {}
+    },
+    {
+      "seq": 5,
+      "at": 1795998725985,
+      "op": 1,
+      "instance": "order#1",
+      "action": "dispatch",
+      "target": "u1",
+      "phase": "receipt",
+      "executed": true,
+      "before": "caae5e763a839d0f49e6409684cda623f83d2c7e42b63b1e9b8e155026566e40",
+      "after": "7d0b20a69b73af30ac872a613f0a08b4d3052625a76ae0634a9a7ffb64a461b1",
+      "provenance": "runtime",
+      "subject": "u1",
+      "detail": "EXECUTED",
+      "trace": {}
+    },
+    {
+      "seq": 6,
+      "at": 1795998726031,
+      "op": 0,
+      "instance": "runtime",
+      "action": "outcome",
+      "target": "BUDGET_EXHAUSTED",
+      "phase": "lifecycle",
+      "provenance": "enforcement",
+      "detail": "Provider or browser allowance reached.",
+      "trace": {}
+    }
+  ],
+  "output": null
+}

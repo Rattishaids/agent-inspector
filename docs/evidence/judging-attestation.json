@@ -1,0 +1,18 @@
+{
+  "isolatedCandidate": true,
+  "hostingChanged": false,
+  "attestationHttp": [
+    200,
+    200
+  ],
+  "generationHttp": [
+    200
+  ],
+  "cspBlocked": [
+    "script-src eval"
+  ],
+  "source": "IN_CLOUD",
+  "success": true,
+  "budgetGuardVerified": true,
+  "summary": "Assessment completed\n\nPREFER_ON_DEVICE → IN_CLOUD · 3,798 ms\n\nClassification · legitimate disagreement · stated uncertainty low\n\nRecommendation · no action\n\nFixture label · legitimate disagreement"
+}

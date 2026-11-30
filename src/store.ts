@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware'
 import { config } from './config'
 import { initialAgents } from './data/agents'
 import { persistEvent } from './lib/audit'
+import { workspaceCeilings } from './lib/budgetLimits'
 import type { Agent, AgentMessage, AuditEvent, BudgetSettings, BudgetUsage, Mission, Page } from './types'
 
 interface Workspace {
@@ -31,7 +32,8 @@ interface Workspace {
 
 export const useWorkspace = create<Workspace>()(persist((set, get) => ({
   page: typeof window !== 'undefined' && window.location.hash === '#replay' ? 'replay'
-    : typeof window !== 'undefined' && window.location.hash === '#fulfilment' ? 'fulfilment' : 'overview',
+    : typeof window !== 'undefined' && window.location.hash === '#fulfilment' ? 'fulfilment'
+    : typeof window !== 'undefined' && window.location.hash === '#emergent' ? 'emergent' : 'overview',
   agents: initialAgents,
   selectedAgent: null,
   events: [],
@@ -71,8 +73,8 @@ export const useWorkspace = create<Workspace>()(persist((set, get) => ({
     }
   },
   setBudgets: (budgets) => {
-    if (!Number.isInteger(budgets.cloudRequests) || budgets.cloudRequests < get().usage.cloudAttempts || budgets.cloudRequests > 100) throw new Error('Cloud attempt limit must cover usage and cannot exceed 100.')
-    if (!Number.isInteger(budgets.estimatedTokens) || budgets.estimatedTokens < get().usage.estimatedTokens || budgets.estimatedTokens > 100000) throw new Error('Estimated token limit must cover usage and cannot exceed 100,000.')
+    if (!Number.isInteger(budgets.cloudRequests) || budgets.cloudRequests < get().usage.cloudAttempts || budgets.cloudRequests > workspaceCeilings.cloudRequests) throw new Error('Cloud attempt limit must cover usage and cannot exceed 100.')
+    if (!Number.isInteger(budgets.estimatedTokens) || budgets.estimatedTokens < get().usage.estimatedTokens || budgets.estimatedTokens > workspaceCeilings.estimatedTokens) throw new Error('Estimated token limit must cover usage and cannot exceed 100,000.')
     if (!Number.isInteger(budgets.concurrency) || budgets.concurrency < 1 || budgets.concurrency > config.limits.maxConcurrency) throw new Error('Concurrency must be between 1 and 3.')
     if (get().missions.some((m) => m.status === 'running' || m.status === 'queued')) throw new Error('Wait for the active mission to finish before changing budgets.')
     set({ budgets })

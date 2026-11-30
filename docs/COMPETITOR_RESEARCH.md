@@ -40,6 +40,8 @@ Source inspection confirmed a working bounded queue, lifecycle checks, local aud
 
 ## Realistic submission scope
 
+The release candidate demonstrates the combination of causal trace inspection, independent authorization, on-device advisory assessment and original-role restoration. Langfuse documents as-run and aggregated trace views. The Microsoft Agent Governance Toolkit documents runtime governance, identity and execution sandboxing. Agent Inspector's comparison is evidence for this particular recovery workflow. A comparative production evaluation remains outside the experiment. [Langfuse trace graph](https://langfuse.com/docs/observability/features/agent-graphs) · [Microsoft Agent Governance Toolkit](https://github.com/microsoft/agent-governance-toolkit)
+
 Implement a controlled browser-local actor runtime and sandbox gateway; show actual delivered questions/replies and dependent artifacts; add six labeled reproducible fixture scenarios; integrate optional single-turn Firebase semantic screening into mission security; redesign the live control room; add replay, measured analytics and tests. Preserve V1 as a clearly labeled legacy training option while V2 becomes the primary new workflow.
 
 Do not attempt arbitrary external-agent protection, distributed identity, real remote MCP/A2A servers, backend enforcement, production secret access, speculative trust scores, or fabricated speedups. Live Firebase validation requires the operator's selected Spark project, AI Logic provisioning and App Check registration. Documentation lists the requested cloud model IDs, but it does not prove quota or billing status for the operator's project.

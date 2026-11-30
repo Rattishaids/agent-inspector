@@ -1,5 +1,5 @@
 import type { Manifest, Report, Role } from '../../src/fulfilment/contracts.ts'
-import { inputErrors, solve, validatePlan } from './planning.ts'
+import { inputErrors, solve, validatePlan } from '../../src/fulfilment/planning.ts'
 
 export type Stage = keyof typeof stages
 interface Spec {

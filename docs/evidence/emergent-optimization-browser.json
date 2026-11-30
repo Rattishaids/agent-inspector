@@ -1,0 +1,40 @@
+{
+  "events": [
+    {
+      "kind": "inference",
+      "title": "Inference failed",
+      "detail": "Cloud attempt budget exhausted. Review limits in Budget controls.",
+      "cloudAttempt": false,
+      "estimate": 0,
+      "time": "2026-11-30T00:32:06.019Z"
+    }
+  ],
+  "modules": [
+    {
+      "path": "/src/store.ts?t=1795998481745",
+      "sharedWithDirect": false,
+      "budgets": {
+        "cloudRequests": 67,
+        "estimatedTokens": 82748,
+        "concurrency": 2
+      },
+      "used": {
+        "cloudAttempts": 67,
+        "estimatedTokens": 82748,
+        "reservedTokens": 0
+      }
+    }
+  ],
+  "budgetChanges": [
+    {
+      "time": "2026-11-30T00:32:05.677Z",
+      "detail": "87 cloud-capable attempts · 100000 estimated tokens · concurrency 3"
+    },
+    {
+      "time": "2026-11-30T00:32:06.641Z",
+      "detail": "67 cloud-capable attempts · 82748 estimated tokens · concurrency 2"
+    }
+  ],
+  "mission": "b8799a80-0c0a-4abc-86ea-049935dedf63",
+  "observation": "Application IndexedDB failure and budget events, with a later read-only module identity comparison in the same dedicated profile and origin."
+}

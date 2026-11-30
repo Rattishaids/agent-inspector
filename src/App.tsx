@@ -15,6 +15,7 @@ import { pauseCollaboration } from './v2/runtime'
 const Diagnostics = lazy(() => import('./components/Diagnostics').then((m) => ({ default: m.Diagnostics })))
 const FulfilmentExperiment = lazy(() => import('./fulfilment/Experiment').then(m=>({ default:m.Experiment })))
 const FulfilmentReplay = lazy(() => import('./fulfilment/Replay').then(m=>({ default:m.Replay })))
+const CollectiveLab = lazy(() => import('./emergent/CollectiveLab').then(m=>({ default:m.CollectiveLab })))
 const AgentDetails = lazy(() => import('./components/WorkspacePages').then((m) => ({ default: m.AgentDetails })))
 const AgentsPage = lazy(() => import('./components/WorkspacePages').then((m) => ({ default: m.AgentsPage })))
 const MissionsPage = lazy(() => import('./components/WorkspacePages').then((m) => ({ default: m.MissionsPage })))
@@ -33,6 +34,7 @@ const SecurityInvestigation = lazy(() => import('./v2/StudioPages').then((m) => 
 const navigation: Array<{ page: Page; label: string; icon: LucideIcon; group: string }> = [
   { page: 'overview', label: 'Overview', icon: LayoutDashboard, group: 'OPERATIONS' },
   { page: 'fulfilment', label: 'Fulfilment lab', icon: WorkflowIcon, group: 'OPERATIONS' },
+  { page: 'emergent', label: 'Collective intelligence lab', icon: Network, group: 'OPERATIONS' },
   { page: 'replay', label: 'Guided demo', icon: BookOpen, group: 'OPERATIONS' },
   { page: 'agents', label: 'Agent network', icon: Network, group: 'OPERATIONS' },
   { page: 'missions', label: 'Missions', icon: Terminal, group: 'OPERATIONS' },
@@ -48,6 +50,7 @@ const navigation: Array<{ page: Page; label: string; icon: LucideIcon; group: st
 const pageInfo: Record<Page, { title: string; description: string }> = {
   replay: { title:'Recorded fulfilment recovery', description:'Follow the recorded evidence from dispatch through containment and validation.' },
   fulfilment: { title:'Fulfilment lab', description:'Ten planning roles · local Inspector · synthetic warehouse operations' },
+  emergent: { title:'Emergent Collective Intelligence Lab', description:'Ten specialists negotiate work on a synthetic shipment plan under an independent Inspector.' },
   lab: { title: 'Security Scenario Lab', description: 'Reproducible sandbox scenarios. Observable protection. No invented threats.' },
   analytics: { title: 'Runtime analytics', description: 'Measured execution, communication, and security outcomes.' },
   overview: { title: 'Agent command centre', description: 'Autonomous collaboration. Independent inspection. Every action accounted for.' },
@@ -79,6 +82,7 @@ function App() {
     const followLink = () => {
       if (window.location.hash === '#replay') setPage('replay')
       else if (window.location.hash === '#fulfilment') setPage('fulfilment')
+      else if (window.location.hash === '#emergent') setPage('emergent')
     }
     window.addEventListener('hashchange', followLink)
     return () => window.removeEventListener('hashchange', followLink)
@@ -91,13 +95,14 @@ function App() {
     return () => window.removeEventListener('keydown', handler)
   }, [])
   const navigate = (next: Page) => {
-    if (next === 'replay' || next === 'fulfilment') window.history.replaceState(null, '', '#' + next)
-    else if (['#replay', '#fulfilment'].includes(window.location.hash)) window.history.replaceState(null, '', window.location.pathname + window.location.search)
+    if (next === 'replay' || next === 'fulfilment' || next === 'emergent') window.history.replaceState(null, '', '#' + next)
+    else if (['#replay', '#fulfilment', '#emergent'].includes(window.location.hash)) window.history.replaceState(null, '', window.location.pathname + window.location.search)
     setPage(next); setMobileNav(false)
   }
   const activeMissions = missions.filter((m) => m.status === 'running').length
   const renderPage = () => {
     if (page === 'fulfilment') return <FulfilmentExperiment />
+    if (page === 'emergent') return <CollectiveLab />
     if (page === 'replay') return <FulfilmentReplay />
     if (page === 'overview') return <ControlRoom onNewMission={() => setMissionModal(true)} />
     if (page === 'agents') return <AgentsPage />

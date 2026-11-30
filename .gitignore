@@ -11,6 +11,7 @@ node_modules
 dist
 dist-ssr
 dist-replay/
+dist-judging/
 *.local
 
 # Credentials, tokens, local data and browser artifacts

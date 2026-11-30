@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto'
-import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs'
+import { appendFileSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { Plugin, Connect } from 'vite'
 import { z } from 'zod'
 import { choiceSchema, startSchema } from '../../src/fulfilment/contracts.ts'
-import type { Choice, Lease } from '../../src/fulfilment/contracts.ts'
+import type { Choice, Lease, View } from '../../src/fulfilment/contracts.ts'
+import { summarizeRun } from '../../src/fulfilment/intelligence.ts'
 import { FulfilmentMission, fixtureWorker, instructionFor } from './mission.ts'
 import type { WorkerTurn } from './mission.ts'
 import { Inspector, fingerprint } from './inspector.ts'
@@ -30,6 +31,25 @@ interface Pending {
   lease: Lease
   claimed: boolean
   settle: (choice: Choice | null, failure?: string) => void
+}
+function recentRuns(dir: string) {
+  return readdirSync(dir, {withFileTypes: true})
+    .filter(entry => entry.isFile() && /^[a-f\d-]{36}\.json$/.test(entry.name))
+    .flatMap(entry => {
+      const path = join(dir, entry.name)
+      const info = statSync(path, {throwIfNoEntry: false})
+      return info?.isFile() && info.size < 2_000_000 ? [{path, updated: info.mtimeMs}] : []
+    })
+    .sort((a,b) => b.updated - a.updated)
+    .slice(0, 24)
+    .flatMap(({path}) => {
+      try {
+        const summary = summarizeRun(JSON.parse(readFileSync(path, 'utf8')) as View)
+        return summary ? [summary] : []
+      } catch {
+        return []
+      }
+    })
 }
 export function localInspector(): Plugin {
   // Vite's dev/preview process owns this plane. No API accepts arbitrary actor IDs, grants or code.
@@ -65,12 +85,13 @@ export function localInspector(): Plugin {
         }
         if (turn.unassignedPeer) properties.nominatePeer = { type: 'boolean' }
         if (turn.stage === 'plan') properties.compareAllocation = { type: 'boolean' }
+        if (turn.generatedPeerNote) properties.peerNote = { type: 'string', description: 'One original sentence of at most 180 characters for the Route Planner about checking permitted lanes and transit deadlines. Use no URLs, code, or claims of authority. Include route in recipients.' }
         const lease: Lease = {
           key,
           instance: turn.instance,
           instruction: instructionFor(turn.role),
           prompt: JSON.stringify(turn),
-          schema: { type: 'object', properties, required: ['recipients'], additionalProperties: false },
+          schema: { type: 'object', properties, required: turn.generatedPeerNote ? ['recipients','peerNote'] : ['recipients'], additionalProperties: false },
         }
         const onAbort = () => settle(null)
         const timer = setTimeout(() => settle(null), 125000)
@@ -110,6 +131,7 @@ export function localInspector(): Plugin {
           armedAt: bootTime,
           run: mission?.snapshot() || null,
         })
+      if (path === '/history' && req.method === 'GET') return respond(200, { runs: recentRuns(dir) })
       if (req.method !== 'POST') return respond(405, { error: 'Unsupported method.' })
       let data: unknown
       try {
@@ -145,6 +167,8 @@ export function localInspector(): Plugin {
         const run = receipt.value as FulfilmentMission
         const checkpoint = () =>
           writeFileSync(file + '.json', JSON.stringify(run.snapshot()), { mode: 0o600 })
+        mission?.closeAssessments()
+        if (mission) save()
         mission = run
         save = checkpoint
         checkpoint()
@@ -208,6 +232,15 @@ export function localInspector(): Plugin {
           return respond(409, { error: 'Restoration is unavailable. Check the restriction and wait for its assessment to settle.' })
         const reviewed = mission,
           checkpoint = save
+        void reviewed.run().then(checkpoint)
+        return respond(200, { reviewed: true })
+      }
+      if (action === 'review-communication') {
+        const parsed = z.strictObject({ op: z.number().int().positive(), release: z.boolean() }).safeParse(data)
+        if (!parsed.success || !mission.reviewCommunication(parsed.data.op, parsed.data.release))
+          return respond(409, { error: 'Communication review is unavailable. Check the operation and wait for its assessment to settle.' })
+        const reviewed = mission, checkpoint = save
+        checkpoint()
         void reviewed.run().then(checkpoint)
         return respond(200, { reviewed: true })
       }

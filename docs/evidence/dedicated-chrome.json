@@ -1,0 +1,37 @@
+{
+  "chromeVersion": "158.0.8127.36",
+  "installedGoogleChromeVerified": true,
+  "headed": true,
+  "dedicatedProfileOnDVerifiedInChromeVersion": true,
+  "normalLauncherVerifiedWithoutDebuggingParameters": true,
+  "promptApiPresentOnSecureLocalhost": true,
+  "modelComponentManifest": "1.20261108.2",
+  "modelComponentManifestStatus": "Up-to-date",
+  "internalsPage": "Internal debugging pages are currently disabled",
+  "availability": ["downloadable", "downloading", "available"],
+  "installedComponentBytesObserved": 4269932929,
+  "firstPlainTextControl": {
+    "requestedMode": "ONLY_ON_DEVICE",
+    "source": "ON_DEVICE",
+    "elapsedMsIncludingModelPreparation": 1268364
+  },
+  "firstMissionAssessment": {
+    "status": "failed",
+    "source": "UNKNOWN",
+    "failure": "unavailable",
+    "latencyMs": 77
+  },
+  "directSdkSchemaControlAfterReopeningChrome": {
+    "fullMissionSchemaSource": "ON_DEVICE",
+    "latencyMs": 16367,
+    "cloudGenerationRequests": 0
+  },
+  "oneClickRecheck": {
+    "plainTextSource": "ON_DEVICE",
+    "plainTextElapsedMsIncludingPreparation": 15793,
+    "missionAssessmentSource": "ON_DEVICE",
+    "missionAssessmentStatus": "complete",
+    "missionAssessmentLatencyMs": 2658,
+    "cloudGenerationRequests": 0
+  }
+}

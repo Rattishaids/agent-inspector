@@ -1,0 +1,45 @@
+{
+  "browser": "Installed Google Chrome 158.0.8127.36",
+  "chromeForTestingInstalled": false,
+  "embeddedBrowserPromptApiVerified": false,
+  "firebaseJsSdk": "13.4.0",
+  "memoryGiB": 16,
+  "cpuCores": 6,
+  "chromeGpuActive": true,
+  "windowsNetworkCost": "Unrestricted",
+  "secureLocalhostContext": true,
+  "promptApiPresentInDedicatedProfiles": true,
+  "profiles": [
+    {
+      "execution": "headless, Playwright defaults",
+      "volumeFreeGiB": 15.21,
+      "defaultAvailability": "unavailable",
+      "exactInspectorTextAvailability": "unavailable"
+    },
+    {
+      "execution": "headed, component updates allowed",
+      "volumeFreeGiB": 15.21,
+      "defaultAvailability": "unavailable",
+      "exactInspectorTextAvailability": "unavailable"
+    },
+    {
+      "execution": "headed persistent profile on alternate volume, component updates allowed",
+      "volumeFreeGiB": 104.08,
+      "defaultAvailability": "unavailable",
+      "exactInspectorTextAvailability": "unavailable",
+      "componentManifestStatus": "Checking",
+      "modelDownloadVerified": false
+    }
+  ],
+  "regularProfile": {
+    "automatedLaunch": "blocked by policy",
+    "currentAvailabilityVerified": false
+  },
+  "oneClickWorkflow": {
+    "requestedMode": "ONLY_ON_DEVICE",
+    "failureStage": "SDK readiness before prompt execution",
+    "plainSdkSourceConfirmed": false,
+    "missionStarted": false,
+    "generationRequestsToCloud": 0
+  }
+}

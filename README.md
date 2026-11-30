@@ -1,8 +1,10 @@
-# Agent Inspector V2
+# AGENT INSPECTOR
+
+**Intelligence. Under control.**
 
 Agent Inspector provides independent security, behavioural intelligence and recovery for multi-agent systems. The fulfilment lab demonstrates the product with ten worker roles and a separate loopback control plane. Firebase AI Logic runs on Spark. [Permanent product direction](AGENTS.md)
 
-**Judging demo.** Follow the verified Firebase run from launch through denial, recovery and validation in a signed-out browser. Classic Firebase Hosting serves the recorded walkthrough. [Open the guided replay](https://agent-inspector-4951d.web.app/)
+Follow 20 cloud worker responses, the on-device Inspector assessment, deterministic containment and clean restoration in one recorded mission. The original 476 events and 21 SDK receipts drive the replay. The public app also offers a bounded live assessment of synthetic notes and an Emergent Lab research recording. [Public app](https://agent-inspector-4951d.web.app/) · [Hybrid mission receipt](docs/evidence/dedicated-hybrid.json) · [Judge and local setup](docs/RELEASE.md) · [Devpost submission](docs/SUBMISSION.md)
 
 ## Run
 
@@ -19,7 +21,7 @@ Open **http://127.0.0.1:5173/**. Use **Start demo**, **New mission**, or **Scena
 
 ## What V2 actually implements
 
-Open **[Fulfilment lab](http://127.0.0.1:5173/#fulfilment)** for the ten-role planning experiment. A loopback Node service owns its Inspector, execution receipts, validator and clean-role recovery. Run **Normal allocation** first, then **Blocked ceiling change + restoration** with **Review each restriction**. The lab's Plan, Execution journal, Artifacts and Manifest tabs show the outputs and evidence. [Experiment design and measured results](docs/FULFILMENT_EXPERIMENT.md)
+Open **[Fulfilment lab](http://127.0.0.1:5173/#fulfilment)** for the ten-role planning experiment. A loopback Node service owns its Inspector, execution receipts, validator and clean-role recovery. Run **Normal allocation**, then **Blocked ceiling change + restoration** with **Review each restriction**. Open **Inspect blast radius** during review and select an agent for its protected role fingerprint. Use **Timeline**, **Handoff semantics** or **Compare** to inspect measured activity. Adjust scheduling and allowances in **Mission and team builder**. [Original experiment evidence](docs/FULFILMENT_EXPERIMENT.md) · [Enhancement workflow and evidence](docs/INNOVATION.md)
 
 - Per-agent cloud system instructions, explicit authorized recipient IDs, identity, inbox, task queue, working memory, lifecycle, capability scope, turn/message/tool/token limits and validated structured actions. The runtime authenticates sender/task identity and rejects spoofed envelopes. Local classification stays single-turn without agent role instructions or tools.
 - Event-driven dispatch over a validated task DAG, dependency gating, capability/workload assignment, task/message deduplication, bounded parallelism, serial turns within each actor, finite conversations, pause and cancellation.
@@ -40,13 +42,14 @@ The workspace is associated with **agent-inspector-4951d** in .firebaserc. A Web
 
 The verified default is **gemini-3.5-flash-lite**. Higher reasoning is configurable and defaults to **gemini-4-hydrogen**. Firebase JS SDK 13.4.0 uses Firebase AI Logic, GoogleAIBackend, inCloudParams and Firebase-managed Gemini authorization.
 
-Actual verification so far:
+Verified Firebase results
 
-- **Operator-verified ON_DEVICE:** PREFER_ON_DEVICE returned actual ON_DEVICE through Chrome Prompt API in **39,681 ms**. This successful browser profile and its initialization path are preserved. The isolated automation profile has different Chrome model availability; it does not invalidate the operator's result.
+- **Complete hybrid mission.** Dedicated headed Chrome retained Gemini Nano on D:. Firebase reported 20 `IN_CLOUD` worker responses and an `ON_DEVICE` Inspector assessment at operation #81 in 18.303 seconds. The mission preserved protected state, quarantined six versions, restored `optimizer#1 → optimizer#2` and validated 12 orders for USD 27.45 in 115.854 seconds. [Live hybrid receipt](docs/evidence/dedicated-hybrid.json)
 - **App Check verified:** the operator confirmed **Check cloud authorization → Verified** in the working Chrome profile. A separate SDK-generated token was registered for the isolated verification profile under the same Web app. Sanitized network evidence shows HTTP **200** for token exchange, including **limited_use:true**. List-debug-token responses omit secret values, so a missing token field cannot establish a mismatch.
 - **Cloud verified on Spark with Flash-Lite.** The diagnostic and complete recovery mission returned `IN_CLOUD` responses. Select **Cloud only** in Diagnostics or **Firebase · cloud only** in the Fulfilment lab. [Cloud diagnostic evidence](docs/FIREBASE_CLOUD_DIAGNOSTICS.md)
-- Mission semantic screening uses the same Firebase adapter, a compact single-turn schema and fail-closed gateway. Automated tests mock inference and establish routing/enforcement, not successful live mission screening or speed improvements.
-- For a live Inspector assessment, select **On-device only** in the Fulfilment lab and click **Prepare on-device Inspector** in supported Chrome. Launch the recovery scenario and inspect the advisory receipt during operator review. The receipt lists the operation, SDK source, latency and review state. [Hybrid assessment and evidence](docs/RELEASE.md#hybrid-security-assessment)
+- Mission semantic screening uses the same Firebase adapter, a compact single-turn schema and a deterministic gate. Tests exercise isolation and receipt binding, and the recorded mission supplies a separate live inference result.
+- To verify private Inspector inference, open **On-device verification** in the Fulfilment lab and click **Verify on-device Inspector** in supported Chrome. The plain-text Firebase control must report `ON_DEVICE` before the zero-cloud fixture starts. Inspect the structured SDK receipt during operator review. [Hybrid assessment and evidence](docs/HYBRID_VERIFICATION.md)
+- To test pre-delivery review, open **Mission and team builder** and select a labeled **Synthetic communication case**. Inspect the captured handoff, affected dependencies and operator disposition. [Product candidate and test receipts](docs/PRODUCT_POLISH.md)
 
 ### Local verification and App Check troubleshooting
 
@@ -63,7 +66,7 @@ No login is currently required. If authentication expires, run:
 npx -y firebase-tools@latest login
 ```
 
-Optional Google operator sign-in requires enabling Google in Firebase Authentication and authorizing localhost/127.0.0.1 without scheme or port. The public replay serves static evidence. A future hosted live-inference build would require a production reCAPTCHA Enterprise provider and an approved domain. App Check stays enforced.
+Optional Google operator sign-in requires enabling Google in Firebase Authentication and authorizing localhost/127.0.0.1 without scheme or port. The replay and browser planning sandbox work offline from Firebase. The separately built judging candidate uses production App Check for an optional synthetic advisory assessment. Start local experiments with the dedicated Chrome launcher in the verification guide. [Hybrid setup](docs/HYBRID_VERIFICATION.md) · [Production candidate](docs/RELEASE.md)
 
 Official references: [hybrid setup](https://firebase.google.com/docs/ai-logic/hybrid/web/get-started), [configuration](https://firebase.google.com/docs/ai-logic/hybrid/web/configuration-options), [models](https://firebase.google.com/docs/ai-logic/models), [App Check](https://firebase.google.com/docs/ai-logic/app-check), [debug provider](https://firebase.google.com/docs/app-check/web/debug-provider).
 
@@ -86,6 +89,8 @@ Raw confidential evidence remains in live memory and is excluded from cloud prom
 LocalStorage retains agent lifecycle/proposals and conservative workspace usage. IndexedDB retains up to **5,000 audit events**; dashboard memory retains **2,000**. V2 traces store redacted, observable messages/public summaries/artifact/tool/decision snapshots for replay. Raw credentials/debug tokens and private chain-of-thought are excluded. Pattern redaction is defense in depth, not a guarantee against all secret formats; use synthetic evidence in this hackathon environment. Clearing browser data removes records and resets local limits. Export retained events from Inspector before they age out. Truncated histories cannot fully reconstruct missing records; interrupted missions restore read-only, never auto-resume model calls. Pending grants do not become executable through replay.
 
 ## Architecture
+
+The Emergent Collective Intelligence Lab runs a separate ten-specialist experiment over distributed synthetic data. **Latest recorded cloud run** shows 16 Firebase responses, three verified model-written handoffs and one recalled message in a later request. The mission stopped at its estimate ceiling before accepting a task. The deterministic fixture exercises voluntary ownership and validates all 12 shipments at USD 27.45. [Open the local lab](http://127.0.0.1:5173/#emergent) · [Read the evidence and reproduction instructions](docs/EMERGENT_LAB.md)
 
 - src/v2/contracts.ts — strict action, message, task, artifact, screening and mission contracts.
 - src/v2/runtime.ts — event-driven actor dispatch, mailbox consumption, delegated DAG work, newborn proposals and resource controls.

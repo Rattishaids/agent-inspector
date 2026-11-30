@@ -9,6 +9,7 @@
     "build": "tsc -b && vite build",
     "build:replay": "tsc -b && vite build --mode replay --outDir dist-replay && node -e \"require('fs').copyFileSync('LICENSE', 'dist-replay/LICENSE')\"",
     "preview:replay": "vite preview --mode replay --outDir dist-replay --port 4173",
+    "build:judging": "tsc -b && vite build --mode judging --outDir dist-judging && node -e \"require('fs').copyFileSync('LICENSE', 'dist-judging/LICENSE')\"",
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
