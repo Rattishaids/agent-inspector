@@ -2,7 +2,7 @@
 
 ## Judging access
 
-The `verified-hybrid-b0a3c25` tag preserves the accepted live hybrid baseline. The competition release uses its complete 476-event journal and 21 SDK receipts. Select **Present full network**, then step through the denial, on-device assessment, blast radius, restoration and verified allocation. [Hybrid receipt](evidence/dedicated-hybrid.json) · [Public app](https://agent-inspector-4951d.web.app/) · [Public source](https://github.com/Rattishaids/agent-inspector)
+The `verified-hybrid-b0a3c25` tag preserves the accepted live hybrid baseline. The competition release uses its complete 476-event journal and 21 SDK receipts. Select **Present full network**, then step through the plain-English denial, on-device assessment, blast radius, restoration and verified allocation. Open **Technical receipt and state digests** to inspect operation #81. Switch between **Structured** and **Radial** layouts using the same mission evidence. [Hybrid receipt](evidence/dedicated-hybrid.json) · [Public app](https://agent-inspector-4951d.web.app/) · [Public source](https://github.com/Rattishaids/agent-inspector)
 
 Build a portable static version with Node.js 24 or newer and npm.
 
@@ -28,7 +28,7 @@ For Firebase workers, copy `.env.example` to the ignored `.env.local`, populate 
 
 ## Hybrid security assessment
 
-Select **On-device only** before launching the recovery fixture or Firebase experiment. Click **Prepare on-device Inspector** in Chrome and wait for preparation to finish. After the denial, the assessment appears above the review controls. It records the operation ID, requested mode, actual SDK source when present, elapsed time, classification and review state. Restoration is gated until the receipt settles or its 140-second deadline expires. The operator can end the mission during that wait. Use **Export run evidence** to retain the service receipt and this browser's SDK observations.
+Select **On-device only** before launching the recovery fixture or Firebase experiment. Click **Prepare on-device Inspector** in Chrome and wait for preparation to finish. After the denial, the assessment appears in the Independent Inspector panel. The workspace surfaces the blocked operation and its review controls. It records the operation ID, requested mode, actual SDK source when present, elapsed time, classification and review state. Restoration is gated until the receipt settles or its 140-second deadline expires. The operator can end the mission during that wait. Use **Export run evidence** to retain the service receipt and this browser's SDK observations.
 
 The deterministic Inspector writes the denied execution receipt first. Its assessment queue projects just the role, operation, policy and permitted target into a compact, single-turn prompt. Workers cannot access assessment leases or set decisions. The operator browser receives a one-use, expiring lease. Its reply is restricted to allowlisted assessment fields. The assessment is advisory and the original denial remains in force even when the model fails. The browser SDK supplies source telemetry. The service owns decisions, budget reservations, lifecycle and execution receipts.
 
@@ -53,7 +53,7 @@ npm run build:replay
 npm run build:judging
 ```
 
-With the replay preview running, execute `node scripts/capture-release.mjs` for desktop and mobile submission screenshots. The replay's dependencies and restricted instance come from recorded evidence. The neural wireframes provide visual identity.
+With the replay preview running, execute `node scripts/capture-release.mjs` for desktop and mobile submission screenshots. The replay's dependencies and restricted instance come from recorded evidence. Role-specific processor illustrations provide visual identity.
 
 With the original artifacts present on the verification workstation, export the SDK rows from the exact dedicated browser origin, then reconcile them with the retained snapshot and original JSONL.
 
@@ -69,4 +69,4 @@ Local browser profiles, credentials, raw journals, screenshots and builds are ig
 
 Run `node scripts/verify-hybrid-release.mjs --competition` for a signed-out browser check of the judging build with the deployed security headers and no inference. Use `--deployed` to check the live origin. Add `--live --cloud-only` only for an explicitly planned public assessment check under the existing request limits.
 
-The public Git history uses GitHub noreply metadata. The local hybrid checkpoint and RC1 remain available. [Architecture](ARCHITECTURE.md) · [Devpost text](SUBMISSION.md) · [Video narration and storyboard](DEMO.md)
+The public Git history uses GitHub noreply metadata. The processor console and incident explanations ship as `v2.0.1-competition`, based on the approved local checkpoint `176754d`. The original competition tag `v2.0.0-competition` and the local hybrid checkpoints remain available. [Architecture](ARCHITECTURE.md) · [Devpost text](SUBMISSION.md) · [Video narration and storyboard](DEMO.md)

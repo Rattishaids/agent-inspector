@@ -17,8 +17,11 @@ import {
 import type { Edge, EdgeProps, Node, NodeProps } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import { useReducedMotion } from 'framer-motion'
-import { Crosshair, Expand, ShieldCheck, X } from 'lucide-react'
-import { NeuralGlyph } from '../v2/NeuralGlyph'
+import { Crosshair, Expand, X } from 'lucide-react'
+import { ProcessorCore, InspectorShield } from '../components/ProcessorCore'
+import { LayoutPicker } from '../components/NetworkLayout'
+import { socketGrid } from '../components/networkGeometry'
+import type { NetworkLayout } from '../components/NetworkLayout'
 import { roles } from './contracts'
 import type { Evidence, Role, View } from './contracts'
 import { ArtifactDependencies } from './ArtifactDependencies'
@@ -27,7 +30,7 @@ import { TaskDependencies } from './TaskDependencies'
 import { artifactReceipt, handoffs, incidents, reconstructIncident, turnTimeline } from './intelligence'
 
 type WorkerNode = Node<
-  { role: Role | 'plane'; name: string; state: string; instance: string; index: number; branches?: number; focus?: boolean; impact?: string },
+  { role: Role | 'plane'; name: string; state: string; instance: string; index: number; branches?: number; focus?: boolean; impact?: string; awaitingModel?: boolean },
   'worker'
 >
 const colors = [
@@ -38,13 +41,14 @@ const Worker = memo(({ data }: NodeProps<WorkerNode>) => {
   const zoom = useViewportStore(state => state.transform[2])
   return (
   <div className={'fx-node ' + data.state + (data.role === 'plane' ? ' fx-plane-node' : '')}
-    data-focused={data.focus} data-impact={data.impact}
+    data-focused={data.focus} data-impact={data.impact} data-awaiting-model={data.awaitingModel}
     style={{ '--worker': colors[data.index], '--label-scale': Math.max(.74, Math.min(1.52, 1 / zoom)) } as CSSProperties}>
     <Handle type="target" position={Position.Left} />
+    {[Position.Top,Position.Bottom,Position.Left,Position.Right].map(side => <Handle key={side+'-in'} id={'in-'+side} type="target" position={side} className="socket-port"/>)}
     {data.role === 'plane' ? (
-      <ShieldCheck className="plane-shield" size={45} />
+      <InspectorShield className="plane-shield" />
     ) : (
-      <NeuralGlyph identity={data.role} />
+      <ProcessorCore identity={data.role} />
     )}
     {!!data.branches && <svg className="fx-node-branches" viewBox="0 0 150 100" aria-hidden="true">
       {Array.from({length:data.branches}, (_, i) => {
@@ -52,21 +56,24 @@ const Worker = memo(({ data }: NodeProps<WorkerNode>) => {
         return <g key={i}><path d={`M${right ? 98 : 52},48 Q${right ? 111 : 39},${y} ${x},${y}`}/><circle cx={x} cy={y} r="2.2"/></g>
       })}
     </svg>}
-    <div className="fx-worker-label"><strong>{data.name}</strong><small>{data.instance} · {data.state}</small></div>
+    <div className="fx-worker-label"><strong>{data.name}</strong><small>{data.instance} · {data.state}</small>
+      {data.awaitingModel && <small className="pc-inference-state">Awaiting response</small>}
+    </div>
     <Handle type="source" position={Position.Right} />
+    {[Position.Top,Position.Bottom,Position.Left,Position.Right].map(side => <Handle key={side+'-out'} id={'out-'+side} type="source" position={side} className="socket-port"/>)}
   </div>
   )
 })
-type MissionNode = Node<{ status: string; messages?: number; turns?: number }, 'mission'>
-const MissionCore = memo(({data}: NodeProps<MissionNode>) => <div className="fx-core">
-  <svg viewBox="0 0 766 492" aria-hidden="true">
+type MissionNode = Node<{ status: string; messages?: number; turns?: number; board?: {width:number;height:number} }, 'mission'>
+const MissionCore = memo(({data}: NodeProps<MissionNode>) => <div className="fx-core" data-board={!!data.board} data-outcome={data.status} style={data.board}>
+  {data.board ? <div className="socket-perimeter" aria-hidden="true"><span>Worker environment</span></div> : <svg viewBox="0 0 766 492" aria-hidden="true">
     <ellipse cx="383" cy="246" rx="378" ry="241"/>
     <ellipse cx="383" cy="246" rx="328" ry="205"/>
     <ellipse cx="383" cy="246" rx="231" ry="148"/>
     <ellipse cx="383" cy="246" rx="120" ry="92"/>
     <ellipse cx="383" cy="246" rx="112" ry="84"/>
     <path d="M383 135v24m0 175v24m-143-112h25m235 0h25"/>
-  </svg>
+  </svg>}
   <div className="fx-core-label"><Crosshair size={18}/><strong>Fulfilment mission</strong><small>{data.status.replaceAll('_',' ')}</small>
     {data.turns !== undefined && <span>{data.turns} turns · {data.messages} handoffs</span>}
   </div>
@@ -77,7 +84,9 @@ const Branch = memo(({data}: NodeProps<BranchNode>) => <div className="fx-branch
 </div>)
 const nodeTypes = { worker: Worker, mission: MissionCore, branch: Branch }
 function FitInstances({ ids, expanded }: { ids: string; expanded: boolean }) {
-  const { fitView } = useReactFlow()
+  const { fitView, viewportInitialized } = useReactFlow()
+  const width = useViewportStore(state => state.width)
+  const height = useViewportStore(state => state.height)
   const ready = useNodesInitialized()
   const updateNodes = useUpdateNodeInternals()
   useEffect(() => {
@@ -85,10 +94,10 @@ function FitInstances({ ids, expanded }: { ids: string; expanded: boolean }) {
     return () => cancelAnimationFrame(frame)
   }, [ids, updateNodes])
   useEffect(() => {
-    if (!ready) return
+    if (!ready || !viewportInitialized || !width || !height) return
     const frame = requestAnimationFrame(() => void fitView({ padding:'12px' }))
     return () => cancelAnimationFrame(frame)
-  }, [ids, expanded, ready, fitView])
+  }, [ids, expanded, ready, viewportInitialized, width, height, fitView])
   return null
 }
 type RouteEdge = Edge<{ event: Evidence; recent: boolean }>
@@ -146,6 +155,7 @@ export function ExperimentGraph({
   const reduced = useReducedMotion(),
     [expanded, setExpanded] = useState(false)
   const [currentMode, setCurrentMode] = useState<GraphMode>('communication')
+  const [layout, setLayout] = useState<NetworkLayout>('structured')
   const mode = controlledMode ?? currentMode
   const [selected, setSelected] = useState<Role>()
   const [cluster, setCluster] = useState(false)
@@ -170,18 +180,26 @@ export function ExperimentGraph({
   const deliveries = run ? handoffs(run) : []
   const restriction = run?.status === 'REVIEW' ? incidents(run).at(-1) : undefined
   const incident = restriction && run ? reconstructIncident(run, restriction) : undefined
+  const heldSender = run?.communications?.findLast(item => item.disposition === 'held')?.from
   const affected = new Set(incident?.nodes.filter(n => ['direct','downstream'].includes(n.state)).map(n =>
     n.kind === 'artifact' ? run?.records.find(r => r.ref === n.label)?.author : n.evidence?.instance))
   const heldRefs = new Set(incident?.affected.map(r => r.ref))
   const tracedHandoffs = new Set(incident?.nodes.filter(n => n.kind === 'message').map(n => n.evidence?.op))
+  const compact = size.width > 0 && size.width < 550
+  const panoramic = !compact && size.height > 0 && size.width / size.height >= 2.9
+  const grid = socketGrid(compact, 185, 142, panoramic)
+  const board = layout === 'structured' ? {width:grid.width,height:grid.height} : undefined
   const workers: WorkerNode[] = roleList.map((role, i) => {
     const a = run?.actors.find((v) => v.role === role)
     const instance = a?.instance ?? role + '#1'
+    const lastOperation = a?.state==='working' && run?.options.mode==='firebase'
+      ? run.evidence.findLast(event => event.instance===instance && event.phase==='receipt')
+      : undefined
     const branches = run?.records.filter(r => r.author === instance).length ?? 0
     return {
       id: instance,
       type: 'worker',
-      position: workerPosition(i),
+      position: board ? grid.worker(i) : workerPosition(i),
       initialWidth:152, initialHeight:115,
       ariaLabel: roles[role] + ', ' + (a?.state ?? 'standby'),
       data: {
@@ -190,20 +208,21 @@ export function ExperimentGraph({
         instance: a?.instance || role,
         state: a?.predecessor && a.state === 'ready' ? 'restored' : a?.state || 'standby',
         index: i,
+        awaitingModel: lastOperation?.action==='dispatch' && lastOperation.executed===true,
         branches: Math.min(5, branches),
         focus: selected === role,
-        impact: a?.state === 'restricted' ? 'restricted' : affected.has(instance) ? 'affected'
+        impact: a?.state === 'restricted' ? 'restricted' : affected.has(instance) || heldSender === instance ? 'affected'
           : incident && a?.state === 'working' ? 'continues' : undefined,
       },
     }
   })
   const nodes: (WorkerNode | MissionNode | BranchNode)[] = [{
-    id:'mission-core', type:'mission', position:{x:0,y:0}, data:{status:run?.status ?? 'STANDBY', turns:run?.turns, messages:run?.messages},
-    selectable:false, focusable:false, initialWidth:766, initialHeight:492, style:{pointerEvents:'none'}, zIndex:-1,
+    id:'mission-core', type:'mission', position:{x:0,y:0}, data:{board,status:run?.status ?? 'STANDBY', turns:run?.turns, messages:run?.messages},
+    selectable:false, focusable:false, initialWidth:board?.width ?? 766, initialHeight:board?.height ?? 492, style:{pointerEvents:'none'}, zIndex:0,
   }, ...workers, {
     id: 'plane',
     type: 'worker',
-    position: { x: 807, y: 186 },
+    position: board ? grid.gateway : { x: 807, y: 186 },
     initialWidth:152, initialHeight:115,
     data: {
       role: 'plane',
@@ -223,7 +242,7 @@ export function ExperimentGraph({
       nodes.push({
         id: e.target,
         type: 'worker',
-        position: { x: 807, y: 334 + lineage.length * 116 },
+        position: board ? {x:grid.gateway.x+(compact ? 175 : 0), y:grid.gateway.y+(compact ? 0 : 140)+lineage.length*120} : { x: 807, y: 334 + lineage.length * 116 },
         initialWidth:152, initialHeight:115,
         data: { role, name: roles[role], instance: e.target, index: roleList.indexOf(role), state: 'revoked' },
       })
@@ -249,12 +268,21 @@ export function ExperimentGraph({
     const impacted = tracedHandoffs.has(e.op) || heldRefs.has(e.trace?.artifact ?? e.detail)
     const color = e.detail === 'COMMUNICATION_HELD' ? '#ffd397'
       : !e.executed ? '#ff8d9d' : impacted ? '#ecae83' : e.action === 'delegate' ? '#ae99ee' : '#58cdc4'
+    const from=nodes.find(n=>n.id===source)?.position, to=nodes.find(n=>n.id===target)?.position
+    let ports = {}
+    if (from && to) {
+      const dx=to.x-from.x, dy=to.y-from.y
+      const [start,end] = Math.abs(dx)>Math.abs(dy)
+        ? dx>=0 ? [Position.Right,Position.Left] : [Position.Left,Position.Right]
+        : dy>=0 ? [Position.Bottom,Position.Top] : [Position.Top,Position.Bottom]
+      ports = {sourceHandle:'out-'+start,targetHandle:'in-'+end}
+    }
     return {
-      id: key,
+      ...ports, id: key,
       type: 'handoff',
       source,
       target,
-      data: { event: e, recent: !recorded && !reduced && !!run && (run.status === 'RUNNING' || run.status === 'REVIEW') &&
+      data: { event: e, recent: e.executed === true && !recorded && !reduced && !!run && (run.status === 'RUNNING' || run.status === 'REVIEW') &&
         run.sampled - e.at < 900 && (!e.executed || !restriction || e.seq > restriction.seq) },
       markerEnd: { type: MarkerType.ArrowClosed, color },
       style: { stroke: color, strokeWidth: e.executed ? 1.4 : 2.6, opacity: !e.executed || impacted ? .95 : .62 },
@@ -274,7 +302,7 @@ export function ExperimentGraph({
     ]
     items.forEach((data, i) => {
       const key = 'branch-' + i
-      nodes.push({id:key,type:'branch',position:{x:20 + i * 150,y:500},data})
+      nodes.push({id:key,type:'branch',position:{x:20 + i * 150,y:board ? grid.height+(compact?155:18) : 500},data})
       branches.push({id:id + '/' + key,source:id,target:key,type:'smoothstep',style:{stroke:selectedWorker ? colors[selectedWorker.data.index] : '#83ccd7',strokeDasharray:'3 5',opacity:.62}})
     })
   }
@@ -289,6 +317,7 @@ export function ExperimentGraph({
   return (
     <section
       className={'panel fx-network ' + (expanded ? 'fx-expanded' : '')}
+      data-compact={compact}
       onKeyDown={(e) => {
         if (e.key === 'Escape') setExpanded(false)
       }}
@@ -296,6 +325,7 @@ export function ExperimentGraph({
       <header>
         <h2>Worker network</h2>
         <span>{routes.size} observed routes</span>
+        {mode === 'communication' && <LayoutPicker value={layout} change={setLayout}/> }
         <button
           className="icon-button"
           aria-label={expanded ? 'Collapse fulfilment network' : 'Expand fulfilment network'}
@@ -311,7 +341,7 @@ export function ExperimentGraph({
       {(mode === 'communication' || mode === 'recovery') ? <div className="fx-canvas" ref={canvas}>
         {mode === 'recovery' && !lineageNodes.length ? <p className="fx-empty fx-network-empty">No clean replacement has been recorded.</p> :
         !!size.width && !!size.height && <ReactFlow
-          key={mode + ':' + size.width + 'x' + size.height}
+          key={mode + ':' + layout + ':' + compact + ':' + panoramic}
           style={size}
           nodes={displayNodes}
           edges={mode === 'recovery' ? lineage : [...edges, ...lineage, ...branches]}

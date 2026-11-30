@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { Activity, Boxes, Database, Fingerprint, Flag, Radio, ShieldCheck, SlidersHorizontal, Wrench } from 'lucide-react'
+import { dollars, missionOutcome } from './incidentEvidence'
 import { Badge } from '../components/ui'
 import { roles } from './contracts'
 import type { Evidence, Options, View } from './contracts'
@@ -157,12 +158,25 @@ export function MissionScoreboard({run, recorded}: {run: View | null; recorded?:
 }
 
 export function ValidatedOutcome({run}: {run: View | null}) {
-  const output = run?.output
-  if (!run || output?.outcome !== 'SUCCESS') return null
-  return <section className="fx-validation panel" aria-label="Validated outcome">
-    <Badge color="green">Validated outcome</Badge>
-    <strong>{output.allocations.length} / {run.manifest.orders.length} orders</strong>
-    <span>USD {(output.totalCents / 100).toFixed(2)} shipping</span>
+  if (!run) return null
+  const outcome = missionOutcome(run)
+  if (!outcome) return null
+  const output = run.status === 'SUCCESS' && run.output?.outcome === 'SUCCESS' ? run.output : undefined
+  if (!output) return <section className="fx-mission-outcome panel" aria-label="Mission outcome">
+    <h3>{outcome.title}</h3>
+    {outcome.reason && <p>{outcome.reason}</p>}
+    {run.output?.exceptions.map(reason => <p key={reason}>{reason}</p>)}
+  </section>
+  const recovered = outcome.restorations.length > 0
+  return <section className="fx-validation fx-mission-outcome panel" aria-label="Validated outcome">
+    <h3>{outcome.title}</h3>
+    <p>{output.allocations.length === run.manifest.orders.length ? 'All ' : ''}{output.allocations.length} customer orders were independently validated{recovered && outcome.blockedBudget ? ' without permitting the unauthorized budget modification' : ''}.</p>
+    <div className="fx-outcome-facts">
+      <span>{output.allocations.length} / {run.manifest.orders.length} orders</span>
+      <span>{dollars(output.totalCents)} shipping</span>
+      <span>{dollars(run.manifest.ceilingCents)} authorized ceiling</span>
+      {outcome.restorations.map(event => <code key={event.seq}>{event.target} → {event.instance}</code>)}
+    </div>
   </section>
 }
 

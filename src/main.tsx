@@ -5,6 +5,7 @@ import '@fontsource-variable/inter'
 import './readability.css'
 import './v2/v2.css'
 import './v2/neural.css'
+import './console-material.css'
 const App = lazy(import.meta.env.MODE === 'replay' || import.meta.env.MODE === 'judging'
   ? window.location.hash === '#emergent'
     ? () => import('./emergent/CollectiveLab').then(({CollectiveLab})=>({default:()=> <main className="ec-hosted">

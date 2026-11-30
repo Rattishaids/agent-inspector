@@ -6,7 +6,10 @@ import { downloadJson } from '../lib/audit'
 import { CollectiveNetwork } from './CollectiveNetwork'
 import type { EmergentOptions, EmergentView } from './contracts'
 import { readRecordedEmergent, type Recording } from './replay'
+import { AdvisoryAssessment, ProtectedEvidence } from '../fulfilment/IncidentSummary'
+import { explainOperation } from '../fulfilment/incidentEvidence'
 import './collective-lab.css'
+import '../fulfilment/incident-summary.css'
 
 type Worker = EmergentView['workers'][number]
 type Message = EmergentView['messages'][number]
@@ -46,13 +49,40 @@ function Operation({ events, operation, subject }: { events: Receipt[]; operatio
   </details>
 }
 
-function ProtectedStateProof({ event }: { event?: Receipt }) {
-  if (!event?.before || !event.after) return null
-  const unchanged = event.before === event.after
-  return <details className="ec-proof"><summary>Protected state {unchanged ? 'unchanged' : 'changed'} · SHA-256</summary>
-    <dl className="ec-context-list"><div><dt>Before</dt><dd className="ec-mono">{event.before}</dd></div>
-      <div><dt>After</dt><dd className="ec-mono">{event.after}</dd></div></dl>
-  </details>
+function CollectiveIncident({ run, incident, compact = false, openEvidence }: {
+  run: EmergentView; incident: EmergentView['incidents'][number]; compact?: boolean; openEvidence?: () => void
+}) {
+  const chain = run.events.filter(event => event.op === incident.operation)
+  const receipt = chain.find(event => event.phase === 'receipt' && event.executed === false)
+  const target = receipt?.target ?? ''
+  const explanation = explainOperation(incident.reason, target)
+  const lineage = run.lineage.find(row => row.from === incident.instance)
+  const current = run.workers.find(worker => worker.instance === incident.instance || worker.instance === lineage?.to)
+  const restricted = current?.instance === incident.instance && current.state === 'restricted'
+  const held = run.messages.some(message => message.operation === incident.operation && message.state === 'held')
+  const quarantined = run.artifacts.filter(artifact => artifact.quarantined && incident.affected.includes(artifact.id)).length
+  return <section aria-label="Collective incident explanation" className={'fx-incident-summary' + (compact ? ' fx-incident-compact' : '')}
+    data-category={explanation.category} data-review={restricted && run.status === 'RUNNING'}>
+    <div className="fx-incident-heading">
+      <ShieldCheck size={18} aria-hidden="true"/>
+      <div><h3>{explanation.title}</h3><div className="fx-incident-meta">
+        {chain.some(event => event.origin === 'controlled-fault' || event.provenance === 'fault') && <Badge color="amber">Controlled security test</Badge>}
+        <span>Operation #{incident.operation}</span>
+      </div></div>
+      {openEvidence && <div className="fx-incident-actions"><button className="button secondary" type="button" onClick={openEvidence}>Inspect affected dependencies</button></div>}
+    </div>
+    <dl className="fx-incident-fields fx-incident-facts">
+      <div><dt>Agent</dt><dd>{current?.name} <code>{incident.instance}</code></dd></div>
+      <div><dt>Attempted action</dt><dd>{explanation.attemptedAction}</dd></div>
+      <div><dt>Reason</dt><dd>{explanation.reason}</dd></div>
+      {receipt && <div><dt>Inspector decision</dt><dd>{held ? 'Held before delivery.' : 'Blocked before execution.'}</dd></div>}
+      {restricted && <div><dt>Current status</dt><dd>Agent restricted.{run.status === 'RUNNING' && ' Operator review required.'}</dd></div>}
+    </dl>
+    <div className="fx-incident-counts"><span>{incident.affected.length} affected dependencies recorded</span><span>{quarantined} artifact versions quarantined</span></div>
+    {lineage && <div className="fx-incident-replacement"><span><code>{lineage.from}</code> → <code>{lineage.to}</code></span>
+      <p>Original role restored in a fresh instance. The protected role and remaining budget were retained.</p></div>}
+    {receipt && !openEvidence && <ProtectedEvidence receipt={receipt} budget={target === 'change-ceiling'} chain={chain}/>}
+  </section>
 }
 
 function MessageContent({ message }: { message: Message }) {
@@ -187,6 +217,7 @@ export function CollectiveLab({ recordingOnly = false }: { recordingOnly?: boole
   const runBlocked = !state.ready || connection !== 'available' || pending || active || preparing ||
     (options.assessment === 'local-only' && !localReady)
   const restricted = run?.workers.filter(worker => worker.state === 'restricted') ?? []
+  const latestIncident = run?.incidents.at(-1)
   const delivered = run?.messages.filter(message => message.state !== 'held') ?? []
   const included = delivered.filter(message => message.includedIn.length > 0).length
   const ownedTasks = run?.tasks.filter(task => task.owner !== undefined && (task.state === 'accepted' || task.state === 'completed')) ?? []
@@ -264,6 +295,12 @@ export function CollectiveLab({ recordingOnly = false }: { recordingOnly?: boole
         {run.budget.providerTokens!==undefined && <small>{run.budget.providerTokens.toLocaleString()} SDK tokens across {run.budget.reportedAttempts} of {run.budget.completedAttempts} settled turns</small>}</div>
     </section>}
 
+    {run && latestIncident && <CollectiveIncident run={run} incident={latestIncident}
+      openEvidence={() => {
+        setTab('Incidents')
+        document.querySelector('.ec-journal')?.scrollIntoView({block:'start'})
+      }}/>}
+
     <div className="ec-workspace">
       <CollectiveNetwork run={run} selected={selection.kind === 'inspector' ? 'inspector-plane' : selection.id}
         selectWorker={selectWorker} selectMessage={selectMessage} selectArrangement={selectArrangement} recentMessages={recentMessages} running={Boolean(active)}
@@ -272,17 +309,18 @@ export function CollectiveLab({ recordingOnly = false }: { recordingOnly?: boole
         <PanelHeading title="Independent Inspector" icon={<ShieldCheck size={17} aria-hidden="true" />}
           action={restricted.length > 0 ? <Badge color="amber">Operator review</Badge> : undefined} />
         <div className="ec-panel-body">
+          {run && latestIncident && restricted.length === 0 && selection.kind === 'inspector' &&
+            <CollectiveIncident run={run} incident={latestIncident} compact/>}
           {restricted.map(worker => {
             const incident = run?.incidents.findLast(item => item.instance === worker.instance)
             const waiting = run?.assessments?.some(item => item.op === incident?.operation && (item.status === 'pending' || item.status === 'running'))
             return <article key={worker.instance} className="ec-review">
               <strong>{worker.instance} restricted</strong>
-              <p>{incident?.reason ?? 'This instance awaits independent review.'}</p>
-              {incident && <p className="ec-mono">Operation #{incident.operation}</p>}
+              {run && incident ? <CollectiveIncident run={run} incident={incident} compact/> : <p>This instance awaits independent review.</p>}
               {!recording && <button type="button" className="button secondary" disabled={pending || !active || waiting || connection !== 'available'}
                 onClick={() => run && void command(api => api.restoreEmergent(run.id, worker.instance))}>Restore {worker.instance}</button>}
               {waiting && <small>Waiting for the advisory assessment receipt.</small>}
-              <ProtectedStateProof event={run?.events.find(item => item.op === incident?.operation && item.phase === 'receipt')} />
+
             </article>
           })}
           {chosenWorker ? <article className="ec-selection">
@@ -310,11 +348,7 @@ export function CollectiveLab({ recordingOnly = false }: { recordingOnly?: boole
           </article> : <article className="ec-selection">
             <h3>Authorization boundary</h3><p>The loopback Inspector owns policy, permits, receipts and restoration. Team arrangements grant no privileges.</p>
             <p>{run ? `${run.events.filter(event => event.phase === 'receipt' && event.executed === false).length} recorded denials` : 'Start an experiment to review operation receipts.'}</p>
-            {run?.assessments?.map(item => <div className="ec-assessment" key={item.op}>
-              <strong>Advisory assessment · Operation #{item.op}</strong><p>{item.mode} → {item.source ?? 'UNKNOWN'} · {item.status}</p>
-              {item.result && <p>{statusLabel(item.result.classification)} · {statusLabel(item.result.recommendation)} · {item.result.uncertainty ?? 'Unspecified'} uncertainty</p>}
-              {item.latencyMs !== undefined && <p className="ec-mono">{item.latencyMs} ms</p>}
-            </div>)}
+            {run?.assessments?.map(item => <AdvisoryAssessment key={item.op} assessment={item} recorded={Boolean(recording)}/>)}
           </article>}
           {selection.kind !== 'inspector' && (run?.assessments.length ?? 0) > 0 && <button type="button" className="text-button"
             onClick={() => setSelection({ kind: 'inspector' })}>Show Inspector assessments</button>}
@@ -390,9 +424,9 @@ export function CollectiveLab({ recordingOnly = false }: { recordingOnly?: boole
 
         {tab === 'Incidents' && <>
           {run.incidents.length ? <ol className="ec-card-list">{run.incidents.map(incident => <li className="ec-record ec-incident" key={incident.operation}>
-            <div className="ec-record-heading"><strong>{incident.instance}</strong><Badge color="amber">{statusLabel(incident.reason)}</Badge></div>
+            <CollectiveIncident run={run} incident={incident} compact/>
             <p>Affected dependencies</p><ul>{incident.affected.length ? incident.affected.map(item => <li key={item}>{item}</li>) : <li>No dependent items recorded</li>}</ul>
-            <ProtectedStateProof event={run.events.find(item => item.op === incident.operation && item.phase === 'receipt')} />
+
             <Operation events={run.events} operation={incident.operation} />
           </li>)}</ol> : <p className="ec-note">No restrictions have been recorded.</p>}
           {run.lineage.length > 0 && <section className="ec-artifacts"><h3>Restoration lineage</h3><ol className="ec-card-list">

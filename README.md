@@ -4,7 +4,7 @@
 
 Agent Inspector provides independent security, behavioural intelligence and recovery for multi-agent systems. The fulfilment lab demonstrates the product with ten worker roles and a separate loopback control plane. Firebase AI Logic runs on Spark. [Permanent product direction](AGENTS.md)
 
-Follow 20 cloud worker responses, the on-device Inspector assessment, deterministic containment and clean restoration in one recorded mission. The original 476 events and 21 SDK receipts drive the replay. The public app also offers a bounded live assessment of synthetic notes and an Emergent Lab research recording. [Public app](https://agent-inspector-4951d.web.app/) · [Hybrid mission receipt](docs/evidence/dedicated-hybrid.json) · [Judge and local setup](docs/RELEASE.md) · [Devpost submission](docs/SUBMISSION.md)
+Follow 20 cloud worker responses, the on-device Inspector assessment, deterministic containment and clean restoration in one recorded mission. The original 476 events and 21 SDK receipts drive the replay. Switch between structured and radial processor layouts, and inspect each recorded incident through its plain-English explanation, protected-state comparison and technical receipt. The public app also offers a bounded live assessment of synthetic notes and an Emergent Lab research recording. [Public app](https://agent-inspector-4951d.web.app/) · [Hybrid mission receipt](docs/evidence/dedicated-hybrid.json) · [Judge and local setup](docs/RELEASE.md) · [Devpost submission](docs/SUBMISSION.md)
 
 ## Run
 

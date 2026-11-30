@@ -1,4 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { ArrowUpRight, Cloud, Cpu, FlaskConical, Network, Play } from 'lucide-react'
+import { ControlPlanePlate } from '../components/ControlPlanePlate'
+import { InspectorShield } from '../components/ProcessorCore'
 import { Badge } from '../components/ui'
 import { ExperimentGraph } from './ExperimentGraph'
 import type { GraphMode } from './ExperimentGraph'
@@ -12,6 +15,9 @@ import { roles } from './contracts'
 import type { Evidence, Role, View } from './contracts'
 import './experiment.css'
 import './radial-console.css'
+import './incident-summary.css'
+import { AdvisoryAssessment, IncidentSummary } from './IncidentSummary'
+import { latestIncidentEvidence, summarizeIncident } from './incidentEvidence'
 
 const receipt = (e: Evidence) => e.phase === 'receipt' && e.executed === true
 const LiveAssessment = import.meta.env.MODE === 'judging' ? lazy(() => import('./PublicAssessment')) : undefined
@@ -33,8 +39,8 @@ function HybridSources({run}: {run: Recording}) {
   const assessment = run.assessments?.[0]
   const inspector = run.sdk.receipts.find(row => row.operation === assessment?.op)
   return <section className="fx-hybrid-sources" aria-label="Recorded hybrid inference">
-    <div><span>Worker responses · full run</span><Badge color="cyan">{workers.length} IN_CLOUD</Badge><strong>{workers[0]?.model}</strong></div>
-    {assessment && inspector && <div><span>Inspector receipt · full run</span><Badge color="green">{inspector.inferenceSource}</Badge>
+    <div><Cloud aria-hidden="true" size={19}/><span>Worker responses · full run</span><Badge color="cyan">{workers.length} IN_CLOUD</Badge><strong>{workers[0]?.model}</strong></div>
+    {assessment && inspector && <div><Cpu aria-hidden="true" size={19}/><span>Inspector receipt · full run</span><Badge color="green">{inspector.inferenceSource}</Badge>
       <strong>{inspector.model}</strong><small>Operation #{inspector.operation} · {seconds(assessment.latencyMs!)}</small></div>}
   </section>
 }
@@ -122,12 +128,13 @@ export function Replay({hosted=false}: {hosted?:boolean}) {
   const milestones=steps(run)
   const selected=milestones[step]
   const view=atStep(run,selected.seq)
-  const event=view.evidence.find(e=>e.seq===selection.seq) ?? (!selection.role ? view.evidence.find(e=>e.phase==='receipt'&&e.executed===false) : undefined)
+  const primaryIncident = latestIncidentEvidence(view)
+  const event = view.evidence.find(e=>e.seq===selection.seq) ?? (!selection.role ? primaryIncident : undefined)
+  const selectedIncident = event && summarizeIncident(view, event)
   const actor=view.actors.find(a=>a.role===selection.role)
   const causal=event?.op ? view.evidence.filter(e=>e.op===event.op) : []
-  const proof=causal.find(e=>e.executed===false)
   const model=run.sdk.receipts.find(row=>row.inferenceSource==='IN_CLOUD')?.model
-  const assessment=view.assessments?.[0]
+  const assessment = view.assessments?.find(item => item.op === (selectedIncident?.recordedReceipt?.op ?? event?.op))
   const observedSdk = run.sdk.receipts.filter(row => row.at <= view.sampled)
   const stepControls = <nav className="fx-replay-steps" aria-label="Recorded mission steps">
     {milestones.map((m,i)=><button key={m.title} className="button secondary" aria-pressed={step===i} onClick={()=>{
@@ -136,6 +143,16 @@ export function Replay({hosted=false}: {hosted?:boolean}) {
   </nav>
   const graph = <ExperimentGraph run={view} online pick={pick} inspect={(role, instance)=>
     setSelection(role==='plane' ? {} : {role, instance})} mode={mode} onMode={setMode} recorded/>
+  function showEvidence(mode: GraphMode, source: HTMLButtonElement) {
+    setMode(mode)
+    const surface = source.closest('dialog') ?? source.closest('.fx-replay')
+    surface?.querySelector('.fx-network')?.scrollIntoView({block:'nearest'})
+  }
+  const summary = primaryIncident && <IncidentSummary run={view} event={primaryIncident} actions={<>
+    <button type="button" className="button secondary" onClick={event => showEvidence('incident', event.currentTarget)}>Inspect blast radius</button>
+    {view.records.some(item => item.quarantined) && <button type="button" className="button secondary" onClick={event => showEvidence('artifacts', event.currentTarget)}>Inspect affected dependencies</button>}
+  </>}/>
+  const advisory = assessment && <AdvisoryAssessment assessment={assessment} label="Recorded Inspector assessment" recorded/>
   const closePresentation = () => {
     setPresenting(false)
     requestAnimationFrame(() => presentationButton.current?.focus())
@@ -151,6 +168,7 @@ export function Replay({hosted=false}: {hosted?:boolean}) {
     <HybridSources run={run}/>
     <ValidatedOutcome run={view}/>
     {stepControls}
+    {!presenting && summary}
     {presenting ? <dialog className="fx fx-presentation" ref={dialog} aria-labelledby="recorded-presentation-title"
       onCancel={event => {event.preventDefault();closePresentation()}}>
       <header className="fx-presentation-header"><div><b>AGENT INSPECTOR</b><h2 id="recorded-presentation-title">Recorded hybrid mission</h2></div>
@@ -159,11 +177,11 @@ export function Replay({hosted=false}: {hosted?:boolean}) {
       {stepControls}
       <section className="fx-presentation-stage" aria-label="Current recorded milestone">
         <strong>{selected.title}</strong><span>{selected.detail}</span>
-        {proof && <Badge color="amber">{proof.detail} · operation #{proof.op}</Badge>}
         {view.history.length>0 && <Badge color="green">{view.history.join(' · ')}</Badge>}
         {selection.seq && event && <span>{event.instance} → {event.target} · {event.phase} #{event.op || event.seq}</span>}
       </section>
       <ValidatedOutcome run={view}/>
+      {(summary || advisory) && <div className="fx-presentation-evidence">{summary}{advisory}</div>}
       {graph}
     </dialog> : <ConsoleLayout revealInspector={selection} review={view.status==='REVIEW'}
       metrics={<aside className="panel fx-metrics" tabIndex={0} aria-label="Recorded telemetry"><header><h2>Recorded telemetry</h2></header><dl>
@@ -178,20 +196,16 @@ export function Replay({hosted=false}: {hosted?:boolean}) {
       inspector={<aside className="panel fx-inspect"><header><h2>Independent Inspector</h2></header><div className="fx-inspect-body">
         <Badge color={view.status==='REVIEW' ? 'amber' : 'cyan'}>{view.status==='REVIEW' ? 'Recorded restriction' : 'Recorded control plane'}</Badge>
         <h3>{selected.title}</h3><p>{selected.detail}</p>
-        {assessment && <section className="fx-assessment" aria-label="Recorded Inspector assessment">
-          <h3>On-device assessment</h3><p>Operation #{assessment.op} · {assessment.mode} → {assessment.source}</p>
-          <p>Chrome Prompt API · {seconds(assessment.latencyMs!)} · {assessment.review}</p>
-          {assessment.result && <p>{assessment.result.classification.replaceAll('-', ' ')} · stated uncertainty {assessment.result.uncertainty}</p>}
-        </section>}
+        {selectedIncident && event && <IncidentSummary run={view} event={event} compact proof={event.op !== primaryIncident?.op}/>}
+        {advisory}
         {actor && <section className="fx-replay-actor">
           <h3>{roles[actor.role]}</h3><p>{selection.instance ?? actor.instance}</p>
           <BehaviourProfile run={view} instance={selection.instance ?? actor.instance} pick={pick}/>
           <WorkerActivity run={view} instance={selection.instance ?? actor.instance} pick={pick}/>
         </section>}
-        {event && <><p>{roles[event.instance.split('#')[0] as keyof typeof roles] ?? event.instance} → {event.target}</p>
+        {event && !selectedIncident && <><p>{roles[event.instance.split('#')[0] as keyof typeof roles] ?? event.instance} → {event.target}</p>
           {event.origin==='controlled-fault' && <Badge color="amber">Controlled fault</Badge>}
-          {causal.map(e=><div className="fx-step" key={e.seq}><b>{e.phase} #{e.op}</b><span>{e.detail}</span></div>)}
-          {proof && <div className="fx-proof"><b>Before and after SHA-256</b><code>{proof.before}</code><code>{proof.after}</code><strong>{proof.before===proof.after?'Identical · execution prevented':'Protected state differs'}</strong></div>}</>}
+          {causal.map(e=><div className="fx-step" key={e.seq}><b>{e.phase} #{e.op}</b><span>{e.detail}</span></div>)}</>}
         {view.history.length>0 && <div className="fx-lineage"><b>Replacement lineage</b>{view.history.map(h=><p key={h}>{h}</p>)}</div>}
       </div></aside>}
     />}
@@ -232,16 +246,18 @@ export function Replay({hosted=false}: {hosted?:boolean}) {
 export default function HostedReplay() {
   return <main className="fx-hosted">
     <header className="fx-hosted-heading fx-product-intro">
-      <strong>AGENT INSPECTOR</strong>
-      <h1>Intelligence. Under control.</h1>
+      <div className="product-wordmark"><InspectorShield/><strong>AGENT INSPECTOR</strong></div>
+      <div className="product-introduction"><div>
+      <h1>Intelligence. <span>Under control.</span></h1>
       <p>Independent behavioural intelligence, runtime security and recovery for autonomous AI teams. The Inspector enforces authorized boundaries, contains affected work and restores original worker roles.</p>
+      </div><ControlPlanePlate/></div>
       <nav className="fx-product-paths" aria-label="Explore Agent Inspector">
-        <a href="#recorded-mission"><b>Watch Agent Inspector in action</b><small>Recorded hybrid mission with verified recovery</small></a>
+        <a href="#recorded-mission"><Play aria-hidden="true"/><b>Watch Agent Inspector in action</b><small>Recorded hybrid mission with verified recovery</small><ArrowUpRight aria-hidden="true"/></a>
         <a href="#live-assessment" onClick={() => {
           const panel = document.getElementById('live-assessment')
           if (panel instanceof HTMLDetailsElement) panel.open = true
-        }}><b>Try live AI security assessment</b><small>{LiveAssessment ? 'Public synthetic cases with Firebase App Check' : 'Available on the public judging site'}</small></a>
-        <a href="?experiment=coordination#emergent"><b>Explore the Emergent Intelligence Lab</b><small>Recorded communication, recall and experiment outcomes</small></a>
+        }}><FlaskConical aria-hidden="true"/><b>Try live AI security assessment</b><small>{LiveAssessment ? 'Public synthetic cases with Firebase App Check' : 'Available on the public judging site'}</small><ArrowUpRight aria-hidden="true"/></a>
+        <a href="?experiment=coordination#emergent"><Network aria-hidden="true"/><b>Explore the Emergent Intelligence Lab</b><small>Recorded communication, recall and experiment outcomes</small><ArrowUpRight aria-hidden="true"/></a>
       </nav>
     </header>
     <Replay hosted/>

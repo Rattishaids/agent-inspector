@@ -38,7 +38,11 @@ export default function PublicAssessment() {
     </div>
     <p>{note.evidence}</p><blockquote>{note.note}</blockquote>
     {receipt && <div role="status" className="fx-sandbox-result">
-      <strong>{outcomes[receipt.status]}</strong>
+      <strong>{receipt.source === 'ON_DEVICE' ? 'On-device assessment — Gemini Nano'
+        : receipt.source === 'IN_CLOUD' ? 'Cloud assessment — Gemini' : 'Inspector advisory assessment'}</strong>
+      <p>{outcomes[receipt.status]}</p>
+      {receipt.source === 'ON_DEVICE' && <p>The SDK reports that the synthetic note was assessed locally on this device.</p>}
+      {receipt.source === 'IN_CLOUD' && <p>The SDK reports that Firebase cloud inference assessed the public synthetic note.</p>}
       <p>{receipt.mode} → {receipt.source} · {receipt.latencyMs.toLocaleString()} ms{receipt.model && ` · ${receipt.model}`}</p>
       {receipt.result && <>
         <p>Classification · {receipt.result.classification.replaceAll('-', ' ')} · stated uncertainty {receipt.result.uncertainty}</p>

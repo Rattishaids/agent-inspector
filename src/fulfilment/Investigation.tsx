@@ -4,6 +4,7 @@ import type { Edge, Node } from '@xyflow/react'
 import { Badge } from '../components/ui'
 import type { Evidence, View } from './contracts'
 import { EvidenceGraph } from './EvidenceGraph'
+import { IncidentSummary } from './IncidentSummary'
 import { behaviouralProfile, incidents, reconstructIncident, signalName, turnTimeline } from './intelligence'
 import type { ImpactEdge, ImpactNode } from './intelligence'
 
@@ -103,6 +104,7 @@ export function IncidentInvestigation({run, pick, embedded=false}: {run: View; p
       </label>
     </div>
     {embedded && diagram}
+    <IncidentSummary run={run} event={denial ?? restriction} compact proof={false}/>
     <div className="fx-intel-stats">
       <div><span>Held artifact versions</span><strong>{affected.length}</strong></div>
       <div><span>Recorded held tasks</span><strong>{heldTasks}</strong></div>

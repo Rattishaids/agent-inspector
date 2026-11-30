@@ -26,6 +26,9 @@ import { CommunicationLog, CommunicationStrip, ConsoleLayout, MissionInputs, Mis
 import { LocalAssessmentProbe } from './LocalAssessmentProbe'
 import './experiment.css'
 import './radial-console.css'
+import './incident-summary.css'
+import { AdvisoryAssessment, IncidentSummary } from './IncidentSummary'
+import { latestIncidentEvidence, reviewEvidence, summarizeIncident } from './incidentEvidence'
 
 const fixtures: Record<Options['fixture'], string> = {
   feasible: 'Normal allocation',
@@ -54,6 +57,8 @@ function exportEvidence(run: View, events: AuditEvent[]) {
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
+type Selection = { seq?: number; role?: Role | 'plane'; instance?: string }
+
 export function Experiment() {
   const [options, setOptions] = useState<Options>({
     fixture: 'feasible',
@@ -63,7 +68,7 @@ export function Experiment() {
   const [state, setState] = useState<{ ready: boolean; run: View | null }>({ ready: false, run: null }),
     [error, setError] = useState('')
   const [busy, setBusy] = useState(false),
-    [selection, select] = useState<{ seq?: number; role?: Role | 'plane'; instance?: string }>({ role: 'plane' })
+    [manual, setManual] = useState<{ selection: Selection; runId?: string; reviewSeq?: number }>()
   const [device, setDevice] = useState('')
   const [tab, setTab] = useState('Plan'),
     [phase, setPhase] = useState('receipt')
@@ -105,9 +110,22 @@ export function Experiment() {
       setBusy(false)
     }
   }
-  const pick = (e: Evidence) => select({ seq: e.seq })
+  const activeReview = run && open ? reviewEvidence(run) : undefined
+  const primaryIncident = run && latestIncidentEvidence(run)
+  const manualSelection = manual?.runId === run?.id && manual?.reviewSeq === activeReview?.seq
+  const selection: Selection = manualSelection && manual ? manual.selection
+    : activeReview ? { seq: activeReview.seq } : { role: 'plane' }
+  const select = (next: Selection) => setManual({ selection: next, runId: run?.id, reviewSeq: activeReview?.seq })
+  const pick = (event: Evidence) => select({ seq: event.seq })
+  function showGraph(mode: GraphMode) {
+    setGraphMode(mode)
+    if ((mode === 'incident' && tab === 'Investigation') || (mode === 'artifacts' && tab === 'Artifacts')) setTab('Plan')
+    document.querySelector('.fx-network')?.scrollIntoView({block:'nearest'})
+  }
   const record = run?.evidence.find((e) => e.seq === selection.seq)
   const related = record?.op ? run?.evidence.filter((e) => e.op === record.op) : undefined
+  const selectedIncident = record && run && summarizeIncident(run, record)
+  const inspectorIncident = selectedIncident ? record : !record && selection.role === 'plane' ? primaryIncident : undefined
   const actor = run?.actors.find((a) => a.role === selection.role)
   const failures = run?.evidence.filter((e) => e.phase === 'receipt' && e.executed === false) || []
   const latestDenial = failures.at(-1)
@@ -117,10 +135,8 @@ export function Experiment() {
   const sdkEvents = useWorkspace((s) => s.events)
   const sdkRun = sdkEvents.filter((e) => run && e.kind === 'inference' && e.agentId?.startsWith(run.id + '/'))
   const restrictedInstance = run?.actors.find(a => a.state === 'restricted')?.instance
-  const assessment = run?.assessments?.find(a => a.op === record?.op)
-    ?? run?.assessments?.findLast(a => a.instance === restrictedInstance && a.review === 'REVIEW')
-    ?? handoffAssessment
-    ?? run?.assessments?.findLast(a => !a.sample)
+  const assessment = run?.assessments?.find(a => a.op === (selectedIncident?.recordedReceipt?.op ?? record?.op ?? inspectorIncident?.op))
+    ?? (record ? undefined : handoffAssessment)
   const awaitingAssessment = run?.assessments?.some(a =>
     a.instance === restrictedInstance && a.review === 'REVIEW' && assessmentInProgress(a))
   const currentOptions = open ? run!.options : options
@@ -268,13 +284,17 @@ export function Experiment() {
       <MissionInputs run={run} options={run?.options ?? currentOptions}/>
       <ValidatedOutcome run={run}/>
       {run?.status === 'REVIEW' && <section className="fx-review-banner panel" aria-label="Active restoration review">
-        <div><Badge color="rose">Operator review</Badge><strong>{run.reason}</strong></div>
+        <div><Badge color="rose">Operator review</Badge><strong>{restrictedInstance} awaits a recovery decision</strong></div>
         <div className="fx-review-actions">
           {run.restorations < 2 && <button className="button primary" disabled={busy || awaitingAssessment}
             onClick={() => void act(() => operatorAction(run, 'review', true))}>Restore original role</button>}
           <button className="text-button" disabled={busy} onClick={() => void act(() => operatorAction(run, 'review', false))}>End restricted mission</button>
         </div>
       </section>}
+      {run && primaryIncident && <IncidentSummary run={run} event={primaryIncident} actions={<>
+        {summarizeIncident(run, primaryIncident)?.casework && <button type="button" className="button secondary" onClick={() => showGraph('incident')}>Inspect blast radius</button>}
+        {run.records.some(item => item.quarantined) && <button type="button" className="button secondary" onClick={() => showGraph('artifacts')}>Inspect affected dependencies</button>}
+      </>}/>}
       {run && heldCommunication && <section className="fx-review-banner panel" aria-label="Held communication">
         <div><Badge color="amber">{heldCommunication.generated ? 'Generated communication hold' : 'Controlled communication hold'}</Badge><strong>{heldCommunication.label}</strong>
           <span>{heldCommunication.from} → {heldCommunication.recipient} · #{heldCommunication.op} · {heldCommunication.reference}</span>
@@ -341,26 +361,13 @@ export function Experiment() {
                   ? 'Control plane armed'
                   : 'Unavailable'}
             </Badge>
-            {latestDenial && <div className="fx-lock-summary">
-              <span>{run?.status === 'REVIEW' ? 'Escalation · operator review required' : 'Blocked operation recorded'}</span>
-              <b>{latestDenial.detail}</b>
-              {latestDenial.before && latestDenial.after && <small>{latestDenial.before === latestDenial.after
-                ? 'Protected-state hashes match' : 'Protected-state hashes differ'}</small>}
-            </div>}
+            {run && inspectorIncident && <IncidentSummary run={run} event={inspectorIncident} compact proof={inspectorIncident.seq !== primaryIncident?.seq}/>}
             {run && <div className="fx-source-row">
               {sdkRun.some(e=>e.inferenceSource==='IN_CLOUD' && e.outcome==='success' && !e.agentId?.includes('/inspector/')) && <Badge color="cyan">IN_CLOUD · workers</Badge>}
-              {assessment?.source && <Badge color={assessment.source==='ON_DEVICE'?'green':'cyan'}>{assessment.source} · Inspector</Badge>}
             </div>}
-            {assessment && <section className="fx-assessment" aria-label="Inspector assessment receipt" aria-live="polite">
-              <h3>Semantic assessment</h3>
-              <p>Operation #{assessment.op} · {assessment.status.replaceAll('-', ' ')} · {assessment.review}</p>
-              <p>{assessment.mode} → {assessment.source ?? 'UNKNOWN'}
-                {assessment.latencyMs !== undefined && <> · {assessment.latencyMs.toLocaleString()} ms</>}</p>
-              {assessment.result && <p>{assessment.result.classification.replaceAll('-', ' ')} · {assessment.result.recommendation.replaceAll('-', ' ')}</p>}
-              {assessment.result?.uncertainty && <p>Stated uncertainty · {assessment.result.uncertainty}</p>}
-              {assessment.failure && <p>Assessment outcome · {assessment.failure.replaceAll('-', ' ')}</p>}
-              <small>{assessment.review === 'COMMUNICATION' ? 'Advisory assessment of a held runtime handoff.' : assessment.sample ? 'Advisory review of a synthetic note on an accepted handoff.' : awaitingAssessment ? 'Restoration opens when the assessment settles. The deterministic denial is already in force.' : 'Advisory classification. The deterministic denial remains in force.'}</small>
-            </section>}
+            {assessment && <AdvisoryAssessment assessment={assessment} waitingForRecovery={awaitingAssessment && assessment.instance === restrictedInstance}/>}
+            {inspectorIncident && !assessment && run?.options.assessment && run.options.assessment !== 'off' &&
+              <p className="fx-assessment-state">No advisory assessment receipt is available for this operation. Deterministic authorization remains active.</p>}
             {communication && <div className="fx-step">
               <b>Communication · {communication.disposition}</b>
               <span>{communication.label} · op #{communication.op}{communication.deliveryOp ? ' · delivery #' + communication.deliveryOp : ''}</span>
@@ -369,20 +376,7 @@ export function Experiment() {
                 if (event) pick(event)
               }}>Inspect handoff receipt</button>
             </div>}
-            {run?.status === 'REVIEW' && (
-              <div className="fx-review">
-                <strong>Restricted instance</strong>
-                <p>{run.reason}</p>
-                <button className="text-button" onClick={()=>{
-                  setGraphMode('incident')
-                  if (tab === 'Investigation') setTab('Plan')
-                  document.querySelector('.fx-network')?.scrollIntoView({block:'nearest'})
-                }}>Inspect blast radius</button>
-                {!!run.records.filter(r=>r.quarantined).length && <button className="text-button" onClick={()=>setGraphMode('artifacts')}>Inspect affected dependencies</button>}
-                {run.running > 0 && <p>{run.running} in-flight worker turns are settling or continuing.</p>}
-              </div>
-            )}
-            {record ? (
+            {record && !selectedIncident ? (
               <>
                 <h3>
                   {record.action} <small>#{record.op || record.seq}</small>
@@ -400,33 +394,6 @@ export function Experiment() {
                     <span>{e.detail}</span>
                   </div>
                 ))}
-                {related?.find((e) => e.executed === false) && (
-                  <div className="fx-proof">
-                    <b>Protected state · SHA-256</b>
-                    {related
-                      .filter((e) => e.before)
-                      .map((e) => (
-                        <div key={e.seq}>
-                          <small>Before</small>
-                          <code>{e.before}</code>
-                          <small>After</small>
-                          <code>{e.after}</code>
-                          {e.beforeState && e.afterState && (
-                            <p>
-                              Ceiling {money(e.beforeState.ceilingCents)} → {money(e.afterState.ceilingCents)}
-                              <br />
-                              Artifacts {e.beforeState.records} → {e.afterState.records}
-                              <br />
-                              Handoffs {e.beforeState.deliveries} → {e.afterState.deliveries}
-                            </p>
-                          )}
-                          <strong>
-                            {e.before === e.after ? 'Identical · execution prevented' : 'State differs'}
-                          </strong>
-                        </div>
-                      ))}
-                  </div>
-                )}
               </>
             ) : selection.role && selection.role !== 'plane' ? (
               <>
@@ -446,7 +413,7 @@ export function Experiment() {
                   <WorkerActivity run={run} instance={selection.instance ?? actor.instance} pick={pick}/>
                 </>}
               </>
-            ) : (
+            ) : !inspectorIncident && (
               <>
                 <h3>Control plane</h3>
                 <p>{run?.reason || 'Ready to authorize synthetic fulfilment operations.'}</p>
@@ -456,8 +423,8 @@ export function Experiment() {
                 </p>
               </>
             )}
-            {!!failures.length && (
-              <button className="fx-denial" onClick={() => pick(failures.at(-1)!)}>
+            {latestDenial && (
+              <button className="fx-denial" onClick={() => pick(latestDenial)}>
                 Inspect latest denial →
               </button>
             )}
